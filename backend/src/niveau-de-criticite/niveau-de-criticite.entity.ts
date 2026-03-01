@@ -15,7 +15,4 @@ export class NiveauDeCriticite {
   @Column({ type: 'float', nullable: true })
   valeur: number;
 
-  @ApiProperty()
-  @Column({ type: 'float', nullable: true })
-  coef: number;
 }

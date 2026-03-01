@@ -1,12 +1,11 @@
 import { Repository } from 'typeorm';
 import { CampagneEvaluation } from './campagne-evaluation.entity';
-import { CreateCampagneEvaluationDto } from './create-campagne-evaluation.dto';
 export declare class CampagneEvaluationService {
-    private readonly repository;
-    constructor(repository: Repository<CampagneEvaluation>);
+    private readonly campagneRepository;
+    constructor(campagneRepository: Repository<CampagneEvaluation>);
+    create(createDto: Partial<CampagneEvaluation>): Promise<CampagneEvaluation>;
     findAll(): Promise<CampagneEvaluation[]>;
     findOne(id: string): Promise<CampagneEvaluation | null>;
-    create(createDto: CreateCampagneEvaluationDto): Promise<CampagneEvaluation[]>;
-    update(id: string, updateDto: any): Promise<CampagneEvaluation | null>;
-    remove(id: string): Promise<void>;
+    update(id: string, updateDto: Partial<CampagneEvaluation>): Promise<CampagneEvaluation & Partial<CampagneEvaluation>>;
+    remove(id: string): Promise<CampagneEvaluation>;
 }

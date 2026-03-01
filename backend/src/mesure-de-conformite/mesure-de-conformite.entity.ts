@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 
 @Entity()
@@ -14,4 +14,9 @@ export class MesureDeConformite {
   @ApiProperty()
   @Column({ type: 'varchar', nullable: true })
   description: string;
+
+  @ApiProperty({ type: () => require('../conformite/conformite.entity').Conformite })
+  @ManyToOne('Conformite', { eager: true, nullable: true })
+  @JoinColumn({ name: 'conformiteId' })
+  conformite: any;
 }

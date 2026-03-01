@@ -1,0 +1,225 @@
+@startuml
+
+' =======================
+'        ACTIFS
+' =======================
+
+class ActifInformationnel {
+  +id: UUID
+  +nom: String
+  +description: String
+  +type: String
+}
+
+' =======================
+'        UTILISATEURS
+' =======================
+
+class Utilisateur {
+  +id: UUID
+  +email: String
+  +npi: String
+}
+
+class Role {
+  +id: UUID
+  +nom: String
+}
+
+class Permission {
+  +id: UUID
+  +nom: String
+  +code: String
+  +description: String
+}
+
+class AffectationActif {
+  +id: UUID
+  +dateDebut: Date
+  +dateFin: Date  ' nullable
+}
+
+
+Utilisateur "0..*" -- "1..*" Role
+Role "0..*" -- "0..*" Permission
+
+Utilisateur "1" -- "0..*" AffectationActif
+ActifInformationnel "1" -- "0..*" AffectationActif
+Role "1" -- "0..*" AffectationActif
+
+' =======================
+'        STATUT (INDUSTRIEL)
+' =======================
+
+class Statut {
+  +id: UUID
+  +nom: String
+}
+
+' =======================
+'        CAMPAGNE
+' =======================
+
+class CampagneEvaluation {
+  +id: UUID
+  +nom: String
+  +dateDebut: Date
+  +dateFin: Date
+}
+
+CampagneEvaluation "0..*" -- "1" Statut
+
+' =======================
+'        CRITICITE
+' =======================
+
+class Criticite {
+  +id: UUID
+  +nom: String
+  +coef: Float	
+}
+
+class QualificationCriticite {
+  +id: UUID
+  +question: String
+  +description: String
+}
+
+class NiveauDeCriticite {
+  +id: UUID
+  +nom: String
+  +valeur: Number
+}
+
+class NiveauDeCriticiteQualificationCriticite {
+  +id: UUID
+  +description: String
+}
+
+class EvaluationCriticite {
+  +id: UUID
+  +ordre: Number
+  +dateEvaluation: Date
+}
+
+EvaluationCriticite "0..*" -- "1" Statut
+
+class NoteCriticite {
+  +id: UUID
+  +valeur: number
+  +dateNote: Date
+}
+
+CampagneEvaluation "1" -- "0..*" EvaluationCriticite
+ActifInformationnel "1" -- "0..*" EvaluationCriticite
+EvaluationCriticite "1" -- "0..*" NoteCriticite
+NoteCriticite "0..*" -- "1" NiveauDeCriticiteQualificationCriticite
+NiveauDeCriticiteQualificationCriticite "0..*" -- "1" QualificationCriticite
+NiveauDeCriticiteQualificationCriticite "0..*" -- "1" NiveauDeCriticite
+Criticite "1" -- "0..*" QualificationCriticite
+
+' =======================
+'        CONFORMITE
+' =======================
+
+class Conformite {
+  +id: UUID
+  +name: String
+  +code: String
+}
+
+class QualificationConformite {
+  +id: UUID
+  +questions: String
+}
+
+class EvaluationConformite {
+  +id: UUID
+  +ordre: Number
+  +dateEvaluation: Date
+}
+
+EvaluationConformite "0..*" -- "1" Statut
+
+class NiveauConformite {
+  +id: UUID
+  +nom: String
+  +valeur: Number
+}
+
+class NiveauDeConformiteQualificationConformite {
+  +id: UUID
+  +description: String
+}
+
+class NoteConformite {
+  +id: UUID
+  +dateNote: Date
+}
+
+class MesureDeConformite {
+  +id: UUID
+  +name: String
+  +description: String
+}
+
+
+class EtapeMesureDeConformite {
+  +id: UUID
+  +name: String
+  +description: String
+}
+
+class MiseEnConformite {
+  +id: UUID
+  +description : String
+  +dateCible: Date
+  +dateRealisation: Date
+}
+
+
+class EtapeMiseEnConformite {
+  +id: UUID
+  +description : String
+  +dateCible: Date
+  +dateRealisation: Date
+  +ordre: Number
+  +preuve: String
+}
+
+
+MiseEnConformite "0..*" -- "1" Statut
+EtapeMiseEnConformite "0..*" -- "1" Statut
+EtapeMiseEnConformite "0..*" -- "1" MiseEnConformite
+
+
+CampagneEvaluation "1" -- "0..*" EvaluationConformite
+ActifInformationnel "1" -- "0..*" EvaluationConformite
+EvaluationConformite "1" -- "0..*" NoteConformite
+MesureDeConformite "0..*" -- "1" Conformite
+MesureDeConformite "1" -- "0..*" QualificationConformite
+MesureDeConformite "1" -- "0..*" EtapeMesureDeConformite
+NiveauDeConformiteQualificationConformite "0..*" -- "1" QualificationConformite
+NiveauDeConformiteQualificationConformite "0..*" -- "1" NiveauConformite
+NoteConformite "0..*" -- "1" NiveauDeConformiteQualificationConformite
+EtapeMiseEnConformite "0..*" -- "1" EtapeMesureDeConformite
+MiseEnConformite "0..*" -- "1" ActifInformationnel
+MiseEnConformite "0..*" -- "1" MesureDeConformite
+' =======================
+'        ORGANISATION
+' =======================
+
+class Organisation {
+  +id: UUID
+  +nom: String
+  +dateCreation: Date
+}
+
+Organisation "1" -- "0..*" ActifInformationnel
+Organisation "1" -- "0..*" Utilisateur
+Organisation "1" -- "0..*" CampagneEvaluation
+
+Organisation "0..1" -- "0..*" Organisation :
+
+
+@enduml

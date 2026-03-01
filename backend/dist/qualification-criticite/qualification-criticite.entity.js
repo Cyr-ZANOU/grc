@@ -16,6 +16,7 @@ let QualificationCriticite = class QualificationCriticite {
     id;
     question;
     description;
+    criticite;
 };
 exports.QualificationCriticite = QualificationCriticite;
 __decorate([
@@ -30,9 +31,16 @@ __decorate([
 ], QualificationCriticite.prototype, "question", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)(),
+    (0, swagger_1.ApiProperty)(),
     (0, typeorm_1.Column)({ type: 'varchar', nullable: true }),
     __metadata("design:type", String)
 ], QualificationCriticite.prototype, "description", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ type: () => require('../criticite/criticite.entity').Criticite }),
+    (0, typeorm_1.ManyToOne)('Criticite', 'qualifications', { eager: true, nullable: true }),
+    (0, typeorm_1.JoinColumn)({ name: 'criticiteId' }),
+    __metadata("design:type", Object)
+], QualificationCriticite.prototype, "criticite", void 0);
 exports.QualificationCriticite = QualificationCriticite = __decorate([
     (0, typeorm_1.Entity)()
 ], QualificationCriticite);

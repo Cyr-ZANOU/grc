@@ -15,6 +15,8 @@ const swagger_1 = require("@nestjs/swagger");
 let Criticite = class Criticite {
     id;
     nom;
+    coef;
+    qualifications;
 };
 exports.Criticite = Criticite;
 __decorate([
@@ -27,6 +29,16 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', nullable: true }),
     __metadata("design:type", String)
 ], Criticite.prototype, "nom", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)(),
+    (0, typeorm_1.Column)({ type: 'float', nullable: true }),
+    __metadata("design:type", Number)
+], Criticite.prototype, "coef", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ type: () => require('../qualification-criticite/qualification-criticite.entity').QualificationCriticite, isArray: true }),
+    (0, typeorm_1.OneToMany)('QualificationCriticite', 'criticite'),
+    __metadata("design:type", Array)
+], Criticite.prototype, "qualifications", void 0);
 exports.Criticite = Criticite = __decorate([
     (0, typeorm_1.Entity)()
 ], Criticite);

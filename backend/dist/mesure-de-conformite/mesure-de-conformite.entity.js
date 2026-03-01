@@ -16,6 +16,7 @@ let MesureDeConformite = class MesureDeConformite {
     id;
     name;
     description;
+    conformite;
 };
 exports.MesureDeConformite = MesureDeConformite;
 __decorate([
@@ -33,6 +34,12 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', nullable: true }),
     __metadata("design:type", String)
 ], MesureDeConformite.prototype, "description", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ type: () => require('../conformite/conformite.entity').Conformite }),
+    (0, typeorm_1.ManyToOne)('Conformite', { eager: true, nullable: true }),
+    (0, typeorm_1.JoinColumn)({ name: 'conformiteId' }),
+    __metadata("design:type", Object)
+], MesureDeConformite.prototype, "conformite", void 0);
 exports.MesureDeConformite = MesureDeConformite = __decorate([
     (0, typeorm_1.Entity)()
 ], MesureDeConformite);

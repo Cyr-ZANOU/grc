@@ -1,6 +1,7 @@
 export declare class Organisation {
     id: string;
     nom: string;
-    type: string;
+    parent: Organisation;
+    children: Organisation[];
     dateCreation: Date;
 }

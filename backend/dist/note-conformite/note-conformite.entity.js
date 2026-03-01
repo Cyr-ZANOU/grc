@@ -14,8 +14,8 @@ const typeorm_1 = require("typeorm");
 const swagger_1 = require("@nestjs/swagger");
 let NoteConformite = class NoteConformite {
     id;
-    valeur;
     dateNote;
+    niveauQualification;
 };
 exports.NoteConformite = NoteConformite;
 __decorate([
@@ -25,14 +25,15 @@ __decorate([
 ], NoteConformite.prototype, "id", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)(),
-    (0, typeorm_1.Column)({ type: 'float', nullable: true }),
-    __metadata("design:type", Number)
-], NoteConformite.prototype, "valeur", void 0);
-__decorate([
-    (0, swagger_1.ApiProperty)(),
     (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
     __metadata("design:type", Date)
 ], NoteConformite.prototype, "dateNote", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ type: () => require('../niveau-de-conformite-qualification-conformite/niveau-de-conformite-qualification-conformite.entity').NiveauDeConformiteQualificationConformite }),
+    (0, typeorm_1.ManyToOne)('NiveauDeConformiteQualificationConformite', { eager: true, nullable: true }),
+    (0, typeorm_1.JoinColumn)({ name: 'niveauDeConformiteQualificationConformiteId' }),
+    __metadata("design:type", Object)
+], NoteConformite.prototype, "niveauQualification", void 0);
 exports.NoteConformite = NoteConformite = __decorate([
     (0, typeorm_1.Entity)()
 ], NoteConformite);

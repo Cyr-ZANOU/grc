@@ -12,11 +12,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CampagneEvaluation = void 0;
 const typeorm_1 = require("typeorm");
 const swagger_1 = require("@nestjs/swagger");
+const statut_entity_1 = require("../statut/statut.entity");
 let CampagneEvaluation = class CampagneEvaluation {
     id;
     nom;
     dateDebut;
     dateFin;
+    statut;
 };
 exports.CampagneEvaluation = CampagneEvaluation;
 __decorate([
@@ -39,6 +41,12 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
     __metadata("design:type", Date)
 ], CampagneEvaluation.prototype, "dateFin", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ type: () => statut_entity_1.Statut }),
+    (0, typeorm_1.ManyToOne)(() => statut_entity_1.Statut, { eager: true, nullable: true }),
+    (0, typeorm_1.JoinColumn)({ name: 'statutId' }),
+    __metadata("design:type", statut_entity_1.Statut)
+], CampagneEvaluation.prototype, "statut", void 0);
 exports.CampagneEvaluation = CampagneEvaluation = __decorate([
     (0, typeorm_1.Entity)()
 ], CampagneEvaluation);

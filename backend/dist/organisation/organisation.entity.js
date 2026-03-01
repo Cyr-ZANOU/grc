@@ -15,7 +15,8 @@ const swagger_1 = require("@nestjs/swagger");
 let Organisation = class Organisation {
     id;
     nom;
-    type;
+    parent;
+    children;
     dateCreation;
 };
 exports.Organisation = Organisation;
@@ -30,10 +31,15 @@ __decorate([
     __metadata("design:type", String)
 ], Organisation.prototype, "nom", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)(),
-    (0, typeorm_1.Column)({ type: 'varchar', nullable: true }),
-    __metadata("design:type", String)
-], Organisation.prototype, "type", void 0);
+    (0, swagger_1.ApiProperty)({ type: () => Organisation, required: false }),
+    (0, typeorm_1.ManyToOne)(() => Organisation, (organisation) => organisation.children, { nullable: true }),
+    __metadata("design:type", Organisation)
+], Organisation.prototype, "parent", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ type: () => [Organisation], required: false }),
+    (0, typeorm_1.OneToMany)(() => Organisation, (organisation) => organisation.parent),
+    __metadata("design:type", Array)
+], Organisation.prototype, "children", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)(),
     (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),

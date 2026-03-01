@@ -1,0 +1,58 @@
+[
+    {
+        "Nom": "DOSSOU",
+        "Prenoms": "Koffi Alain",
+        "NPI": "10020030040",
+        "Email": "koffi.dossou@example.bj",
+        "MotDePasse": "Dossou@2026"
+    },
+    {
+        "Nom": "HOUNGBEDJI",
+        "Prenoms": "Sèna Marie",
+        "NPI": "10020030041",
+        "Email": "sena.houngbedji@example.bj",
+        "MotDePasse": "Sena#2026"
+    },
+    {
+        "Nom": "BIO TCHANE",
+        "Prenoms": "Abdoulaye",
+        "NPI": "10020030042",
+        "Email": "a.biotchane@example.bj",
+        "MotDePasse": "BioTch@2026"
+    },
+    {
+        "Nom": "AGOSSOU",
+        "Prenoms": "Mahougnon Paul",
+        "NPI": "10020030043",
+        "Email": "paul.agossou@example.bj",
+        "MotDePasse": "Agossou!2026"
+    },
+    {
+        "Nom": "KEREKOU",
+        "Prenoms": "Mathieu",
+        "NPI": "10020030044",
+        "Email": "mathieu.kerekou@example.bj",
+        "MotDePasse": "Kerekou123"
+    },
+    {
+        "Nom": "ZINSOU",
+        "Prenoms": "Lionel",
+        "NPI": "10020030045",
+        "Email": "lionel.zinsou@example.bj",
+        "MotDePasse": "Zinsou2026*"
+    },
+    {
+        "Nom": "TALON",
+        "Prenoms": "Patrice",
+        "NPI": "10020030046",
+        "Email": "patrice.talon@example.bj",
+        "MotDePasse": "Talon@2026"
+    },
+    {
+        "Nom": "BOCCO",
+        "Prenoms": "Afiwa",
+        "NPI": "10020030047",
+        "Email": "afiwa.bocco@example.bj",
+        "MotDePasse": "Bocco2026"
+    }
+]

@@ -1,35 +1,42 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CampagneEvaluation } from './campagne-evaluation.entity';
-import { CreateCampagneEvaluationDto } from './create-campagne-evaluation.dto';
 
 @Injectable()
 export class CampagneEvaluationService {
-  constructor(
-    @InjectRepository(CampagneEvaluation)
-    private readonly repository: Repository<CampagneEvaluation>,
-  ) {}
+    constructor(
+        @InjectRepository(CampagneEvaluation)
+        private readonly campagneRepository: Repository<CampagneEvaluation>,
+    ) { }
 
-  findAll() {
-    return this.repository.find();
-  }
+    create(createDto: Partial<CampagneEvaluation>) {
+        const etape = this.campagneRepository.create(createDto);
+        return this.campagneRepository.save(etape);
+    }
 
-  findOne(id: string) {
-    return this.repository.findOneBy({ id });
-  }
+    findAll() {
+        return this.campagneRepository.find();
+    }
 
-  create(createDto: CreateCampagneEvaluationDto) {
-    const entity = this.repository.create(createDto as any);
-    return this.repository.save(entity);
-  }
+    findOne(id: string) {
+        return this.campagneRepository.findOne({ where: { id } });
+    }
 
-  async update(id: string, updateDto: any) {
-    await this.repository.update(id, updateDto);
-    return this.findOne(id);
-  }
+    async update(id: string, updateDto: Partial<CampagneEvaluation>) {
+        const etape = await this.findOne(id);
+        if (!etape) {
+            throw new NotFoundException(`Campagne #${id} non trouvée`);
+        }
+        const updated = Object.assign(etape, updateDto);
+        return this.campagneRepository.save(updated);
+    }
 
-  async remove(id: string) {
-    await this.repository.delete(id);
-  }
+    async remove(id: string) {
+        const etape = await this.findOne(id);
+        if (!etape) {
+            throw new NotFoundException(`Campagne #${id} non trouvée`);
+        }
+        return this.campagneRepository.remove(etape);
+    }
 }

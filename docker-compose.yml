@@ -25,6 +25,7 @@ services:
     environment:
       - PORT=1002
       - DATABASE_URL=postgresql://grc_user:grc_password@grc-db:5432/grc_db
+      - MONGO_URI=mongodb://grc_user:grc_password@grc-mongo:27017/grc_audit?authSource=admin
     command: npm run start:dev
     depends_on:
       - grc-db
@@ -40,5 +41,16 @@ services:
     volumes:
       - grc_db_data:/var/lib/postgresql/data
 
+  grc-mongo:
+    image: mongo:6-jammy
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: grc_user
+      MONGO_INITDB_ROOT_PASSWORD: grc_password
+    ports:
+      - "27017:27017"
+    volumes:
+      - grc_mongo_data:/data/db
+
 volumes:
   grc_db_data:
+  grc_mongo_data:

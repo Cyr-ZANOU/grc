@@ -10,6 +10,8 @@ import { RoleModule } from './role/role.module';
 import { Role } from './role/role.entity';
 import { PermissionModule } from './permission/permission.module';
 import { Permission } from './permission/permission.entity';
+import { AffectationActifModule } from './affectation-actif/affectation-actif.module';
+import { AffectationActif } from './affectation-actif/affectation-actif.entity';
 import { StatutModule } from './statut/statut.module';
 import { Statut } from './statut/statut.entity';
 import { CampagneEvaluationModule } from './campagne-evaluation/campagne-evaluation.module';
@@ -44,7 +46,12 @@ import { EtapeMiseEnConformiteModule } from './etape-mise-en-conformite/etape-mi
 import { EtapeMiseEnConformite } from './etape-mise-en-conformite/etape-mise-en-conformite.entity';
 import { OrganisationModule } from './organisation/organisation.module';
 import { Organisation } from './organisation/organisation.entity';
+import { NiveauConformiteModule } from './niveau-conformite/niveau-conformite.module';
+import { NiveauDeConformiteQualificationConformiteModule } from './niveau-de-conformite-qualification-conformite/niveau-de-conformite-qualification-conformite.module';
 
+import { MongooseModule } from '@nestjs/mongoose';
+import { AuditLogModule } from './audit-log/audit-log.module';
+import { VerificationIdentiteModule } from './verification-identite/verification-identite.module';
 @Module({
   imports: [
     TypeOrmModule.forRoot({
@@ -53,10 +60,13 @@ import { Organisation } from './organisation/organisation.entity';
       autoLoadEntities: true,
       synchronize: true, // Use only in dev
     }),
+    MongooseModule.forRoot(process.env.MONGO_URI || 'mongodb://grc_user:grc_password@localhost:27017/grc_audit?authSource=admin'),
+    AuditLogModule,
     ActifInformationnelModule,
     UtilisateurModule,
     RoleModule,
     PermissionModule,
+    AffectationActifModule,
     StatutModule,
     CampagneEvaluationModule,
     CriticiteModule,
@@ -74,8 +84,11 @@ import { Organisation } from './organisation/organisation.entity';
     MiseEnConformiteModule,
     EtapeMiseEnConformiteModule,
     OrganisationModule,
+    VerificationIdentiteModule,
+    NiveauConformiteModule,
+    NiveauDeConformiteQualificationConformiteModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }

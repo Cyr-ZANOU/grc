@@ -15,6 +15,7 @@ const swagger_1 = require("@nestjs/swagger");
 let Role = class Role {
     id;
     nom;
+    permissions;
 };
 exports.Role = Role;
 __decorate([
@@ -27,6 +28,12 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', nullable: true }),
     __metadata("design:type", String)
 ], Role.prototype, "nom", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ type: () => require('../permission/permission.entity').Permission, isArray: true }),
+    (0, typeorm_1.ManyToMany)('Permission', { eager: true }),
+    (0, typeorm_1.JoinTable)({ name: 'role_permissions' }),
+    __metadata("design:type", Array)
+], Role.prototype, "permissions", void 0);
 exports.Role = Role = __decorate([
     (0, typeorm_1.Entity)()
 ], Role);

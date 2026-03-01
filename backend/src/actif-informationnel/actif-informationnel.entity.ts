@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 
 @Entity()
@@ -18,4 +18,9 @@ export class ActifInformationnel {
   @ApiProperty()
   @Column({ type: 'varchar', nullable: true })
   type: string;
+
+  @ApiProperty({ type: () => require('../organisation/organisation.entity').Organisation })
+  @ManyToOne('Organisation', { eager: true, nullable: true })
+  @JoinColumn({ name: 'organisationId' })
+  organisation: any;
 }

@@ -18,26 +18,34 @@ const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const campagne_evaluation_entity_1 = require("./campagne-evaluation.entity");
 let CampagneEvaluationService = class CampagneEvaluationService {
-    repository;
-    constructor(repository) {
-        this.repository = repository;
-    }
-    findAll() {
-        return this.repository.find();
-    }
-    findOne(id) {
-        return this.repository.findOneBy({ id });
+    campagneRepository;
+    constructor(campagneRepository) {
+        this.campagneRepository = campagneRepository;
     }
     create(createDto) {
-        const entity = this.repository.create(createDto);
-        return this.repository.save(entity);
+        const etape = this.campagneRepository.create(createDto);
+        return this.campagneRepository.save(etape);
+    }
+    findAll() {
+        return this.campagneRepository.find();
+    }
+    findOne(id) {
+        return this.campagneRepository.findOne({ where: { id } });
     }
     async update(id, updateDto) {
-        await this.repository.update(id, updateDto);
-        return this.findOne(id);
+        const etape = await this.findOne(id);
+        if (!etape) {
+            throw new common_1.NotFoundException(`Campagne #${id} non trouvée`);
+        }
+        const updated = Object.assign(etape, updateDto);
+        return this.campagneRepository.save(updated);
     }
     async remove(id) {
-        await this.repository.delete(id);
+        const etape = await this.findOne(id);
+        if (!etape) {
+            throw new common_1.NotFoundException(`Campagne #${id} non trouvée`);
+        }
+        return this.campagneRepository.remove(etape);
     }
 };
 exports.CampagneEvaluationService = CampagneEvaluationService;

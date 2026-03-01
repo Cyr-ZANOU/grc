@@ -16,7 +16,6 @@ let NiveauDeCriticite = class NiveauDeCriticite {
     id;
     nom;
     valeur;
-    coef;
 };
 exports.NiveauDeCriticite = NiveauDeCriticite;
 __decorate([
@@ -34,11 +33,6 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'float', nullable: true }),
     __metadata("design:type", Number)
 ], NiveauDeCriticite.prototype, "valeur", void 0);
-__decorate([
-    (0, swagger_1.ApiProperty)(),
-    (0, typeorm_1.Column)({ type: 'float', nullable: true }),
-    __metadata("design:type", Number)
-], NiveauDeCriticite.prototype, "coef", void 0);
 exports.NiveauDeCriticite = NiveauDeCriticite = __decorate([
     (0, typeorm_1.Entity)()
 ], NiveauDeCriticite);

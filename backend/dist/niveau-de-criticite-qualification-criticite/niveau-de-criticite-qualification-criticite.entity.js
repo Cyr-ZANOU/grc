@@ -15,6 +15,8 @@ const swagger_1 = require("@nestjs/swagger");
 let NiveauDeCriticiteQualificationCriticite = class NiveauDeCriticiteQualificationCriticite {
     id;
     description;
+    qualification;
+    niveau;
 };
 exports.NiveauDeCriticiteQualificationCriticite = NiveauDeCriticiteQualificationCriticite;
 __decorate([
@@ -27,6 +29,18 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', nullable: true }),
     __metadata("design:type", String)
 ], NiveauDeCriticiteQualificationCriticite.prototype, "description", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ type: () => require('../qualification-criticite/qualification-criticite.entity').QualificationCriticite }),
+    (0, typeorm_1.ManyToOne)('QualificationCriticite', { eager: true, nullable: true }),
+    (0, typeorm_1.JoinColumn)({ name: 'qualificationCriticiteId' }),
+    __metadata("design:type", Object)
+], NiveauDeCriticiteQualificationCriticite.prototype, "qualification", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ type: () => require('../niveau-de-criticite/niveau-de-criticite.entity').NiveauDeCriticite }),
+    (0, typeorm_1.ManyToOne)('NiveauDeCriticite', { eager: true, nullable: true }),
+    (0, typeorm_1.JoinColumn)({ name: 'niveauDeCriticiteId' }),
+    __metadata("design:type", Object)
+], NiveauDeCriticiteQualificationCriticite.prototype, "niveau", void 0);
 exports.NiveauDeCriticiteQualificationCriticite = NiveauDeCriticiteQualificationCriticite = __decorate([
     (0, typeorm_1.Entity)()
 ], NiveauDeCriticiteQualificationCriticite);

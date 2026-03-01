@@ -15,6 +15,7 @@ const actif_informationnel_module_1 = require("./actif-informationnel/actif-info
 const utilisateur_module_1 = require("./utilisateur/utilisateur.module");
 const role_module_1 = require("./role/role.module");
 const permission_module_1 = require("./permission/permission.module");
+const affectation_actif_module_1 = require("./affectation-actif/affectation-actif.module");
 const statut_module_1 = require("./statut/statut.module");
 const campagne_evaluation_module_1 = require("./campagne-evaluation/campagne-evaluation.module");
 const criticite_module_1 = require("./criticite/criticite.module");
@@ -32,6 +33,11 @@ const etape_mesure_de_conformite_module_1 = require("./etape-mesure-de-conformit
 const mise_en_conformite_module_1 = require("./mise-en-conformite/mise-en-conformite.module");
 const etape_mise_en_conformite_module_1 = require("./etape-mise-en-conformite/etape-mise-en-conformite.module");
 const organisation_module_1 = require("./organisation/organisation.module");
+const niveau_conformite_module_1 = require("./niveau-conformite/niveau-conformite.module");
+const niveau_de_conformite_qualification_conformite_module_1 = require("./niveau-de-conformite-qualification-conformite/niveau-de-conformite-qualification-conformite.module");
+const mongoose_1 = require("@nestjs/mongoose");
+const audit_log_module_1 = require("./audit-log/audit-log.module");
+const verification_identite_module_1 = require("./verification-identite/verification-identite.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -44,10 +50,13 @@ exports.AppModule = AppModule = __decorate([
                 autoLoadEntities: true,
                 synchronize: true,
             }),
+            mongoose_1.MongooseModule.forRoot(process.env.MONGO_URI || 'mongodb://grc_user:grc_password@localhost:27017/grc_audit?authSource=admin'),
+            audit_log_module_1.AuditLogModule,
             actif_informationnel_module_1.ActifInformationnelModule,
             utilisateur_module_1.UtilisateurModule,
             role_module_1.RoleModule,
             permission_module_1.PermissionModule,
+            affectation_actif_module_1.AffectationActifModule,
             statut_module_1.StatutModule,
             campagne_evaluation_module_1.CampagneEvaluationModule,
             criticite_module_1.CriticiteModule,
@@ -65,6 +74,9 @@ exports.AppModule = AppModule = __decorate([
             mise_en_conformite_module_1.MiseEnConformiteModule,
             etape_mise_en_conformite_module_1.EtapeMiseEnConformiteModule,
             organisation_module_1.OrganisationModule,
+            verification_identite_module_1.VerificationIdentiteModule,
+            niveau_conformite_module_1.NiveauConformiteModule,
+            niveau_de_conformite_qualification_conformite_module_1.NiveauDeConformiteQualificationConformiteModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService],

@@ -15,6 +15,7 @@ const swagger_1 = require("@nestjs/swagger");
 let QualificationConformite = class QualificationConformite {
     id;
     questions;
+    mesureDeConformite;
 };
 exports.QualificationConformite = QualificationConformite;
 __decorate([
@@ -27,6 +28,12 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', nullable: true }),
     __metadata("design:type", String)
 ], QualificationConformite.prototype, "questions", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ type: () => require('../mesure-de-conformite/mesure-de-conformite.entity').MesureDeConformite }),
+    (0, typeorm_1.ManyToOne)('MesureDeConformite', { eager: true, nullable: true }),
+    (0, typeorm_1.JoinColumn)({ name: 'mesureDeConformiteId' }),
+    __metadata("design:type", Object)
+], QualificationConformite.prototype, "mesureDeConformite", void 0);
 exports.QualificationConformite = QualificationConformite = __decorate([
     (0, typeorm_1.Entity)()
 ], QualificationConformite);

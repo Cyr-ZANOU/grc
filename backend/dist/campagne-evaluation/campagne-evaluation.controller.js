@@ -14,53 +14,44 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CampagneEvaluationController = void 0;
 const common_1 = require("@nestjs/common");
-const swagger_1 = require("@nestjs/swagger");
 const campagne_evaluation_service_1 = require("./campagne-evaluation.service");
-const campagne_evaluation_entity_1 = require("./campagne-evaluation.entity");
-const create_campagne_evaluation_dto_1 = require("./create-campagne-evaluation.dto");
 let CampagneEvaluationController = class CampagneEvaluationController {
-    service;
-    constructor(service) {
-        this.service = service;
+    campagneEvaluationService;
+    constructor(campagneEvaluationService) {
+        this.campagneEvaluationService = campagneEvaluationService;
     }
-    create(createDto) {
-        return this.service.create(createDto);
+    create(createCampagneEvaluationDto) {
+        return this.campagneEvaluationService.create(createCampagneEvaluationDto);
     }
     findAll() {
-        return this.service.findAll();
+        return this.campagneEvaluationService.findAll();
     }
     findOne(id) {
-        return this.service.findOne(id);
+        return this.campagneEvaluationService.findOne(id);
     }
-    update(id, updateDto) {
-        return this.service.update(id, updateDto);
+    update(id, updateCampagneEvaluationDto) {
+        return this.campagneEvaluationService.update(id, updateCampagneEvaluationDto);
     }
     remove(id) {
-        return this.service.remove(id);
+        return this.campagneEvaluationService.remove(id);
     }
 };
 exports.CampagneEvaluationController = CampagneEvaluationController;
 __decorate([
     (0, common_1.Post)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Créer un element' }),
-    (0, swagger_1.ApiResponse)({ type: campagne_evaluation_entity_1.CampagneEvaluation }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [create_campagne_evaluation_dto_1.CreateCampagneEvaluationDto]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], CampagneEvaluationController.prototype, "create", null);
 __decorate([
     (0, common_1.Get)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Lister tous les elements' }),
-    (0, swagger_1.ApiResponse)({ type: [campagne_evaluation_entity_1.CampagneEvaluation] }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], CampagneEvaluationController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Get)(':id'),
-    (0, swagger_1.ApiOperation)({ summary: 'Récupérer un element par uuid' }),
-    (0, swagger_1.ApiResponse)({ type: campagne_evaluation_entity_1.CampagneEvaluation }),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -68,8 +59,6 @@ __decorate([
 ], CampagneEvaluationController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Patch)(':id'),
-    (0, swagger_1.ApiOperation)({ summary: 'Mettre à jour un element' }),
-    (0, swagger_1.ApiResponse)({ type: campagne_evaluation_entity_1.CampagneEvaluation }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -78,14 +67,12 @@ __decorate([
 ], CampagneEvaluationController.prototype, "update", null);
 __decorate([
     (0, common_1.Delete)(':id'),
-    (0, swagger_1.ApiOperation)({ summary: 'Supprimer un element' }),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)
 ], CampagneEvaluationController.prototype, "remove", null);
 exports.CampagneEvaluationController = CampagneEvaluationController = __decorate([
-    (0, swagger_1.ApiTags)('CampagneEvaluation'),
     (0, common_1.Controller)('campagne-evaluation'),
     __metadata("design:paramtypes", [campagne_evaluation_service_1.CampagneEvaluationService])
 ], CampagneEvaluationController);
