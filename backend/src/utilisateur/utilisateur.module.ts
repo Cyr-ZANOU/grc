@@ -7,6 +7,7 @@ import { Utilisateur } from './utilisateur.entity';
 @Module({
   imports: [TypeOrmModule.forFeature([Utilisateur])],
   controllers: [UtilisateurController],
-  providers: [UtilisateurService]
+  providers: [UtilisateurService],
+  exports: [UtilisateurService]
 })
-export class UtilisateurModule {}
+export class UtilisateurModule { }

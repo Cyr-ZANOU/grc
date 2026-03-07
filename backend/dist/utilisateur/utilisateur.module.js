@@ -19,7 +19,8 @@ exports.UtilisateurModule = UtilisateurModule = __decorate([
     (0, common_1.Module)({
         imports: [typeorm_1.TypeOrmModule.forFeature([utilisateur_entity_1.Utilisateur])],
         controllers: [utilisateur_controller_1.UtilisateurController],
-        providers: [utilisateur_service_1.UtilisateurService]
+        providers: [utilisateur_service_1.UtilisateurService],
+        exports: [utilisateur_service_1.UtilisateurService]
     })
 ], UtilisateurModule);
 //# sourceMappingURL=utilisateur.module.js.map

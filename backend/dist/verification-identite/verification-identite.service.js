@@ -46,9 +46,12 @@ exports.VerificationIdentiteService = void 0;
 const common_1 = require("@nestjs/common");
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
+const utilisateur_service_1 = require("../utilisateur/utilisateur.service");
 let VerificationIdentiteService = class VerificationIdentiteService {
+    utilisateurService;
     data = [];
-    constructor() {
+    constructor(utilisateurService) {
+        this.utilisateurService = utilisateurService;
         this.loadData();
     }
     loadData() {
@@ -62,16 +65,23 @@ let VerificationIdentiteService = class VerificationIdentiteService {
             this.data = [];
         }
     }
-    verifyConnection(identifier, motDePasse) {
+    async verifyConnection(identifier, motDePasse) {
         const user = this.data.find((u) => (u.NPI === identifier || u.Email === identifier) && u.MotDePasse === motDePasse);
         if (!user) {
             throw new common_1.UnauthorizedException("Identifiant ou mot de passe incorrect.");
+        }
+        const systemUser = await this.utilisateurService.findByEmailOrNpi(identifier);
+        if (!systemUser) {
+            throw new common_1.UnauthorizedException("Bien que vos informations NPI soient correctes, vous n'êtes pas encore enregistré dans le système GRC. Veuillez contacter un administrateur.");
         }
         const { MotDePasse, ...safeUser } = user;
         return {
             success: true,
             message: "Vérification réussie.",
-            data: safeUser
+            data: {
+                ...safeUser,
+                systemId: systemUser.id
+            }
         };
     }
     lookupIdentity(identifier) {
@@ -88,6 +98,6 @@ let VerificationIdentiteService = class VerificationIdentiteService {
 exports.VerificationIdentiteService = VerificationIdentiteService;
 exports.VerificationIdentiteService = VerificationIdentiteService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [])
+    __metadata("design:paramtypes", [utilisateur_service_1.UtilisateurService])
 ], VerificationIdentiteService);
 //# sourceMappingURL=verification-identite.service.js.map

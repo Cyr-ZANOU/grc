@@ -5,6 +5,6 @@ export declare class VerificationIdentiteController {
     verifyConnection(body: {
         identifiant: string;
         motDePasse: string;
-    }): any;
+    }): Promise<any>;
     lookupIdentity(identifiant: string): any;
 }

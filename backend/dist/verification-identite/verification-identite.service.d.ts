@@ -1,7 +1,9 @@
+import { UtilisateurService } from '../utilisateur/utilisateur.service';
 export declare class VerificationIdentiteService {
+    private readonly utilisateurService;
     private data;
-    constructor();
+    constructor(utilisateurService: UtilisateurService);
     private loadData;
-    verifyConnection(identifier: string, motDePasse: string): any;
+    verifyConnection(identifier: string, motDePasse: string): Promise<any>;
     lookupIdentity(identifier: string): any;
 }

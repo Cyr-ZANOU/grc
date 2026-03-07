@@ -28,6 +28,14 @@ let UtilisateurService = class UtilisateurService {
     findOne(id) {
         return this.repository.findOneBy({ id });
     }
+    findByEmailOrNpi(identifier) {
+        return this.repository.findOne({
+            where: [
+                { email: identifier },
+                { npi: identifier }
+            ]
+        });
+    }
     create(createDto) {
         const entity = this.repository.create(createDto);
         return this.repository.save(entity);

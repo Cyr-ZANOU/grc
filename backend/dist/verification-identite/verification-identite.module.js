@@ -10,11 +10,13 @@ exports.VerificationIdentiteModule = void 0;
 const common_1 = require("@nestjs/common");
 const verification_identite_controller_1 = require("./verification-identite.controller");
 const verification_identite_service_1 = require("./verification-identite.service");
+const utilisateur_module_1 = require("../utilisateur/utilisateur.module");
 let VerificationIdentiteModule = class VerificationIdentiteModule {
 };
 exports.VerificationIdentiteModule = VerificationIdentiteModule;
 exports.VerificationIdentiteModule = VerificationIdentiteModule = __decorate([
     (0, common_1.Module)({
+        imports: [utilisateur_module_1.UtilisateurModule],
         controllers: [verification_identite_controller_1.VerificationIdentiteController],
         providers: [verification_identite_service_1.VerificationIdentiteService]
     })

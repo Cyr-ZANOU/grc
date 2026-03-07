@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
+import { UtilisateurService } from '../utilisateur/utilisateur.service';
 
 interface IdentityData {
     Nom: string;
@@ -14,7 +15,9 @@ interface IdentityData {
 export class VerificationIdentiteService {
     private data: IdentityData[] = [];
 
-    constructor() {
+    constructor(
+        private readonly utilisateurService: UtilisateurService
+    ) {
         this.loadData();
     }
 
@@ -30,7 +33,7 @@ export class VerificationIdentiteService {
         }
     }
 
-    verifyConnection(identifier: string, motDePasse: string): any {
+    async verifyConnection(identifier: string, motDePasse: string): Promise<any> {
         const user = this.data.find(
             (u) => (u.NPI === identifier || u.Email === identifier) && u.MotDePasse === motDePasse
         );
@@ -39,12 +42,22 @@ export class VerificationIdentiteService {
             throw new UnauthorizedException("Identifiant ou mot de passe incorrect.");
         }
 
+        // Vérification supplémentaire : l'utilisateur doit être présent dans le système
+        const systemUser = await this.utilisateurService.findByEmailOrNpi(identifier);
+
+        if (!systemUser) {
+            throw new UnauthorizedException("Bien que vos informations NPI soient correctes, vous n'êtes pas encore enregistré dans le système GRC. Veuillez contacter un administrateur.");
+        }
+
         // On ne renvoie pas le mot de passe dans la réponse
         const { MotDePasse, ...safeUser } = user;
         return {
             success: true,
             message: "Vérification réussie.",
-            data: safeUser
+            data: {
+                ...safeUser,
+                systemId: systemUser.id
+            }
         };
     }
 

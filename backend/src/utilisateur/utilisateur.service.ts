@@ -9,7 +9,7 @@ export class UtilisateurService {
   constructor(
     @InjectRepository(Utilisateur)
     private readonly repository: Repository<Utilisateur>,
-  ) {}
+  ) { }
 
   findAll() {
     return this.repository.find();
@@ -17,6 +17,15 @@ export class UtilisateurService {
 
   findOne(id: string) {
     return this.repository.findOneBy({ id });
+  }
+
+  findByEmailOrNpi(identifier: string) {
+    return this.repository.findOne({
+      where: [
+        { email: identifier },
+        { npi: identifier }
+      ]
+    });
   }
 
   create(createDto: CreateUtilisateurDto) {
