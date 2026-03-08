@@ -6,6 +6,7 @@ export declare class NoteConformiteService {
     constructor(repository: Repository<NoteConformite>);
     findAll(): Promise<NoteConformite[]>;
     findOne(id: string): Promise<NoteConformite | null>;
+    findByEvaluationId(evaluationId: string): Promise<NoteConformite[]>;
     create(createDto: CreateNoteConformiteDto): Promise<NoteConformite[]>;
     update(id: string, updateDto: any): Promise<NoteConformite | null>;
     remove(id: string): Promise<void>;

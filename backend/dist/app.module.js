@@ -16,7 +16,6 @@ const utilisateur_module_1 = require("./utilisateur/utilisateur.module");
 const role_module_1 = require("./role/role.module");
 const permission_module_1 = require("./permission/permission.module");
 const affectation_actif_module_1 = require("./affectation-actif/affectation-actif.module");
-const statut_module_1 = require("./statut/statut.module");
 const campagne_evaluation_module_1 = require("./campagne-evaluation/campagne-evaluation.module");
 const criticite_module_1 = require("./criticite/criticite.module");
 const qualification_criticite_module_1 = require("./qualification-criticite/qualification-criticite.module");
@@ -38,12 +37,14 @@ const niveau_de_conformite_qualification_conformite_module_1 = require("./niveau
 const mongoose_1 = require("@nestjs/mongoose");
 const audit_log_module_1 = require("./audit-log/audit-log.module");
 const verification_identite_module_1 = require("./verification-identite/verification-identite.module");
+const schedule_1 = require("@nestjs/schedule");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
         imports: [
+            schedule_1.ScheduleModule.forRoot(),
             typeorm_1.TypeOrmModule.forRoot({
                 type: 'postgres',
                 url: process.env.DATABASE_URL || 'postgresql://grc_user:grc_password@localhost:5432/grc_db',
@@ -57,7 +58,6 @@ exports.AppModule = AppModule = __decorate([
             role_module_1.RoleModule,
             permission_module_1.PermissionModule,
             affectation_actif_module_1.AffectationActifModule,
-            statut_module_1.StatutModule,
             campagne_evaluation_module_1.CampagneEvaluationModule,
             criticite_module_1.CriticiteModule,
             qualification_criticite_module_1.QualificationCriticiteModule,

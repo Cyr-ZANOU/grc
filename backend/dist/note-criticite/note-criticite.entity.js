@@ -16,6 +16,9 @@ let NoteCriticite = class NoteCriticite {
     id;
     valeur;
     dateNote;
+    evaluationId;
+    evaluation;
+    niveauQualification;
 };
 exports.NoteCriticite = NoteCriticite;
 __decorate([
@@ -33,6 +36,21 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
     __metadata("design:type", Date)
 ], NoteCriticite.prototype, "dateNote", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ nullable: true }),
+    __metadata("design:type", String)
+], NoteCriticite.prototype, "evaluationId", void 0);
+__decorate([
+    (0, typeorm_1.ManyToOne)('EvaluationCriticite', { nullable: true, onDelete: 'CASCADE' }),
+    (0, typeorm_1.JoinColumn)({ name: 'evaluationId' }),
+    __metadata("design:type", Object)
+], NoteCriticite.prototype, "evaluation", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ type: () => require('../niveau-de-criticite-qualification-criticite/niveau-de-criticite-qualification-criticite.entity').NiveauDeCriticiteQualificationCriticite }),
+    (0, typeorm_1.ManyToOne)('NiveauDeCriticiteQualificationCriticite', { eager: true, nullable: true }),
+    (0, typeorm_1.JoinColumn)({ name: 'niveauDeCriticiteQualificationCriticiteId' }),
+    __metadata("design:type", Object)
+], NoteCriticite.prototype, "niveauQualification", void 0);
 exports.NoteCriticite = NoteCriticite = __decorate([
     (0, typeorm_1.Entity)()
 ], NoteCriticite);

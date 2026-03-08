@@ -15,6 +15,7 @@ class CreateActifInformationnelDto {
     nom;
     description;
     type;
+    organisationId;
 }
 exports.CreateActifInformationnelDto = CreateActifInformationnelDto;
 __decorate([
@@ -29,4 +30,8 @@ __decorate([
     (0, swagger_1.ApiPropertyOptional)(),
     __metadata("design:type", String)
 ], CreateActifInformationnelDto.prototype, "type", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)(),
+    __metadata("design:type", String)
+], CreateActifInformationnelDto.prototype, "organisationId", void 0);
 //# sourceMappingURL=create-actif-informationnel.dto.js.map

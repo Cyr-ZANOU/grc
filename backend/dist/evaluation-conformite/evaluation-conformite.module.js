@@ -12,12 +12,14 @@ const typeorm_1 = require("@nestjs/typeorm");
 const evaluation_conformite_service_1 = require("./evaluation-conformite.service");
 const evaluation_conformite_controller_1 = require("./evaluation-conformite.controller");
 const evaluation_conformite_entity_1 = require("./evaluation-conformite.entity");
+const note_conformite_entity_1 = require("../note-conformite/note-conformite.entity");
+const qualification_conformite_entity_1 = require("../qualification-conformite/qualification-conformite.entity");
 let EvaluationConformiteModule = class EvaluationConformiteModule {
 };
 exports.EvaluationConformiteModule = EvaluationConformiteModule;
 exports.EvaluationConformiteModule = EvaluationConformiteModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([evaluation_conformite_entity_1.EvaluationConformite])],
+        imports: [typeorm_1.TypeOrmModule.forFeature([evaluation_conformite_entity_1.EvaluationConformite, note_conformite_entity_1.NoteConformite, qualification_conformite_entity_1.QualificationConformite])],
         controllers: [evaluation_conformite_controller_1.EvaluationConformiteController],
         providers: [evaluation_conformite_service_1.EvaluationConformiteService]
     })

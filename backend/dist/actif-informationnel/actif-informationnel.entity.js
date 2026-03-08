@@ -17,6 +17,7 @@ let ActifInformationnel = class ActifInformationnel {
     nom;
     description;
     type;
+    organisationId;
     organisation;
 };
 exports.ActifInformationnel = ActifInformationnel;
@@ -40,6 +41,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', nullable: true }),
     __metadata("design:type", String)
 ], ActifInformationnel.prototype, "type", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ name: 'organisationId', nullable: true }),
+    __metadata("design:type", String)
+], ActifInformationnel.prototype, "organisationId", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ type: () => require('../organisation/organisation.entity').Organisation }),
     (0, typeorm_1.ManyToOne)('Organisation', { eager: true, nullable: true }),

@@ -11,9 +11,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateEvaluationCriticiteDto = void 0;
 const swagger_1 = require("@nestjs/swagger");
+const statut_evaluation_enum_1 = require("../common/enums/statut-evaluation.enum");
 class CreateEvaluationCriticiteDto {
     ordre;
     dateEvaluation;
+    actifId;
+    campagneId;
+    statut;
 }
 exports.CreateEvaluationCriticiteDto = CreateEvaluationCriticiteDto;
 __decorate([
@@ -24,4 +28,16 @@ __decorate([
     (0, swagger_1.ApiPropertyOptional)(),
     __metadata("design:type", Date)
 ], CreateEvaluationCriticiteDto.prototype, "dateEvaluation", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)(),
+    __metadata("design:type", String)
+], CreateEvaluationCriticiteDto.prototype, "actifId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)(),
+    __metadata("design:type", String)
+], CreateEvaluationCriticiteDto.prototype, "campagneId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ enum: statut_evaluation_enum_1.StatutEvaluation }),
+    __metadata("design:type", String)
+], CreateEvaluationCriticiteDto.prototype, "statut", void 0);
 //# sourceMappingURL=create-evaluation-criticite.dto.js.map

@@ -7,7 +7,7 @@ import { CreateNoteConformiteDto } from './create-note-conformite.dto';
 @ApiTags('NoteConformite')
 @Controller('note-conformite')
 export class NoteConformiteController {
-  constructor(private readonly service: NoteConformiteService) {}
+  constructor(private readonly service: NoteConformiteService) { }
 
   @Post()
   @ApiOperation({ summary: 'Créer un element' })
@@ -21,6 +21,13 @@ export class NoteConformiteController {
   @ApiResponse({ type: [NoteConformite] })
   findAll() {
     return this.service.findAll();
+  }
+
+  @Get('evaluation/:evaluationId')
+  @ApiOperation({ summary: 'Lister les notes par évaluation' })
+  @ApiResponse({ type: [NoteConformite] })
+  findByEvaluationId(@Param('evaluationId') evaluationId: string) {
+    return this.service.findByEvaluationId(evaluationId);
   }
 
   @Get(':id')

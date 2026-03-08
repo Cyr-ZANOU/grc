@@ -1,0 +1,195 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import {
+    ClipboardCheck,
+    Target,
+    History,
+    Calendar,
+    ArrowUpRight,
+    TrendingUp,
+    PlayCircle
+} from "lucide-react";
+
+export default function AssetConformitePage({ params }: { params: Promise<{ assetId: string }> }) {
+    const { assetId } = React.use(params);
+    const [loading, setLoading] = useState(true);
+    const [evaluations, setEvaluations] = useState<any[]>([]);
+    const [activeCampaign, setActiveCampaign] = useState<any>(null);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1002";
+                // Fetch active campaign
+                const campRes = await fetch(`${apiUrl}/campagne-evaluation`);
+                if (campRes.ok) {
+                    const camps = await campRes.json();
+                    const encours = camps.find((c: any) => c.statut === 'EN_COURS');
+                    setActiveCampaign(encours || null);
+                }
+
+                // Fetch evaluations
+                const res = await fetch(`${apiUrl}/evaluation-conformite/actif/${assetId}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data)) {
+                        setEvaluations(data.map((item: any) => ({
+                            id: item.id,
+                            campagneId: item.campagneId,
+                            date: item.dateEvaluation ? new Date(item.dateEvaluation).toLocaleDateString() : "-",
+                            campagne: item.campagne?.nom || (item.ordre ? `Audit #${item.ordre}` : "Audit"),
+                            score: item.progression || 0,
+                            status: item.statut || "EN_COURS",
+                            tendance: "Nouveau"
+                        })));
+                    }
+                }
+            } catch (error) {
+                console.error("Erreur chargement historique conformité:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchData();
+    }, [assetId]);
+
+    if (loading) return <div className="p-8 text-center text-slate-400 font-medium animate-pulse italic text-sm uppercase tracking-widest">Initialisation de la conformité...</div>;
+
+    return (
+        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-10 px-1">
+            {/* Contextual Action Bar */}
+            <div className="flex justify-between items-center mb-4">
+                <div className="flex items-center gap-3">
+                    <div className="p-2.5 bg-emerald-50 rounded-xl border border-emerald-100/50">
+                        <TrendingUp className="text-emerald-600" size={20} />
+                    </div>
+                    <h3 className="text-xl font-black text-slate-900 tracking-tight">Analyse de Conformité</h3>
+                </div>
+                <div className="flex items-center gap-3">
+                    {activeCampaign && (() => {
+                        const evalActive = evaluations.find(e => e.campagneId === activeCampaign.id);
+                        let btnText = "Nouvelle Évaluation";
+                        if (evalActive) {
+                            if (evalActive.status === 'EN_COURS') btnText = "Reprendre l'évaluation";
+                            else if (evalActive.status === 'A_VALIDER') btnText = "Consulter / Valider";
+                            else if (evalActive.status === 'VALIDEE') btnText = "Voir les résultats";
+                        }
+                        return (
+                            <Link href={`/mes-actifs/${assetId}/conformite/evaluer`} className="flex items-center gap-2.5 px-6 py-3 bg-[#6b25f3] hover:bg-[#5b1ce0] text-white font-extrabold rounded-2xl transition-all shadow-xl shadow-purple-500/20 active:scale-95 text-sm group">
+                                <PlayCircle size={18} className="group-hover:scale-110 transition-transform" />
+                                {btnText}
+                            </Link>
+                        )
+                    })()}
+                </div>
+            </div>
+
+            {/* Matrix/Stats Summary */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {[
+                    { label: "Maturité Globale", val: "0%", color: "text-emerald-600", bg: "bg-emerald-50", icon: ClipboardCheck },
+                    { label: "Taux de Couverture", val: "0%", color: "text-indigo-600", bg: "bg-indigo-50", icon: Target },
+                    { label: "Non-Conformités", val: "0", color: "text-rose-600", bg: "bg-rose-50", icon: History },
+                ].map((item, idx) => {
+                    const Icon = item.icon;
+                    return (
+                        <div key={idx} className="p-6 rounded-[2rem] bg-white border border-slate-50 hover:bg-slate-50/50 transition-all group overflow-hidden relative cursor-pointer min-h-[140px]">
+                            <Icon className={`absolute -right-4 -bottom-4 opacity-[0.03] group-hover:opacity-[0.1] transition-opacity duration-700 ${item.color}`} size={120} />
+                            <div className="relative z-10 flex flex-col justify-between h-full">
+                                <div className={`w-12 h-12 rounded-2xl ${item.bg} ${item.color} shadow-sm border border-white flex items-center justify-center mb-4`}>
+                                    <Icon size={24} />
+                                </div>
+                                <div>
+                                    <h5 className="text-slate-400 font-extrabold text-[10px] uppercase tracking-widest mb-1">{item.label}</h5>
+                                    <span className={`text-2xl font-black tracking-tighter ${item.color.replace('text-', 'text-indigo-900')}`}>{item.val}</span>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+
+            <div className="grid grid-cols-1 gap-8">
+                {/* Historical Table */}
+                <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-slate-100 overflow-hidden min-h-[400px]">
+                    <div className="flex justify-between items-center mb-8">
+                        <h4 className="text-lg font-black text-slate-900 tracking-tight flex items-center gap-3">
+                            <History className="text-[#6b25f3]" size={20} />
+                            Historique des évaluations
+                        </h4>
+                        <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest italic">Activité récente</span>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                        <table className="w-full">
+                            <thead>
+                                <tr className="border-b border-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    <th className="text-left pb-4 px-2">Date / Campagne</th>
+                                    <th className="text-left pb-4 whitespace-nowrap">Progression d'évaluation</th>
+                                    <th className="text-left pb-4">Statut</th>
+                                    <th className="text-right pb-4 px-2">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-50/50">
+                                {evaluations.length > 0 ? (
+                                    evaluations.map((evalItem) => (
+                                        <tr key={evalItem.id} className="group hover:bg-slate-50/50 transition-colors">
+                                            <td className="py-5 px-2">
+                                                <div className="flex flex-col">
+                                                    <span className="text-sm font-black text-slate-800">{evalItem.date}</span>
+                                                    <span className="text-[11px] font-bold text-slate-400">{evalItem.campagne}</span>
+                                                </div>
+                                            </td>
+                                            <td className="py-5">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                                        <div
+                                                            className="h-full bg-emerald-500 rounded-full"
+                                                            style={{ width: `${evalItem.score}%` }}
+                                                        ></div>
+                                                    </div>
+                                                    <span className="text-xs font-black text-emerald-600">
+                                                        {evalItem.score}%
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td className="py-5">
+                                                <span className="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[9px] font-black uppercase tracking-widest border border-slate-200">
+                                                    {evalItem.status}
+                                                </span>
+                                            </td>
+                                            <td className="py-5 text-right px-2">
+                                                <button className="p-2.5 rounded-xl text-slate-300 hover:text-[#6b25f3] hover:bg-indigo-50 transition-all">
+                                                    <ArrowUpRight size={18} />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td colSpan={4} className="py-16 text-center">
+                                            <div className="flex flex-col items-center justify-center">
+                                                <Target className="text-indigo-300 mb-3" size={32} />
+                                                <p className="text-slate-500 text-sm mb-4">Aucun enregistrement de conformité trouvé.</p>
+                                                {activeCampaign ? (
+                                                    <Link href={`/mes-actifs/${assetId}/conformite/evaluer`} className="flex items-center gap-2 px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-[#6b25f3] font-bold rounded-xl transition-all text-xs uppercase tracking-widest">
+                                                        <PlayCircle size={16} />
+                                                        Lancer l'audit
+                                                    </Link>
+                                                ) : (
+                                                    <span className="text-xs text-amber-600 font-medium bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-100">Aucune campagne en cours</span>
+                                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}

@@ -1,24 +1,18 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, Search, Edit2, Trash2, Target, Briefcase } from "lucide-react";
-
-interface Statut {
-    id: string;
-    nom: string;
-}
+import { Plus, Search, Edit2, Trash2, Target, Briefcase, CheckCircle, XCircle, RefreshCw } from "lucide-react";
 
 interface CampagneEvaluation {
     id: string;
     nom: string;
     dateDebut: string;
     dateFin: string;
-    statut?: Statut;
+    statut?: string;
 }
 
 export default function CampagnesPage() {
     const [elements, setElements] = useState<CampagneEvaluation[]>([]);
-    const [statuts, setStatuts] = useState<Statut[]>([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState("");
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -28,19 +22,15 @@ export default function CampagnesPage() {
         nom: "",
         dateDebut: "",
         dateFin: "",
-        statutId: "",
+        statut: "EN_COURS",
     });
 
     const fetchData = async () => {
         try {
             const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1002";
-            const [campRes, statRes] = await Promise.all([
-                fetch(`${apiUrl}/campagne-evaluation`),
-                fetch(`${apiUrl}/statut`),
-            ]);
+            const campRes = await fetch(`${apiUrl}/campagne-evaluation`);
 
             if (campRes.ok) setElements(await campRes.json());
-            if (statRes.ok) setStatuts(await statRes.json());
         } catch (error) {
             console.error("Erreur:", error);
         } finally {
@@ -54,12 +44,12 @@ export default function CampagnesPage() {
 
     const filteredList = elements.filter(el =>
         el.nom?.toLowerCase().includes(search.toLowerCase()) ||
-        el.statut?.nom?.toLowerCase().includes(search.toLowerCase())
+        el.statut?.toLowerCase().includes(search.toLowerCase())
     );
 
     const openAddModal = () => {
         setEditingElement(null);
-        setFormData({ nom: "", dateDebut: "", dateFin: "", statutId: "" });
+        setFormData({ nom: "", dateDebut: "", dateFin: "", statut: "EN_COURS" });
         setIsModalOpen(true);
     };
 
@@ -69,7 +59,7 @@ export default function CampagnesPage() {
             nom: el.nom || "",
             dateDebut: el.dateDebut ? new Date(el.dateDebut).toISOString().split('T')[0] : "",
             dateFin: el.dateFin ? new Date(el.dateFin).toISOString().split('T')[0] : "",
-            statutId: el.statut?.id || ""
+            statut: el.statut || "EN_COURS"
         });
         setIsModalOpen(true);
     };
@@ -84,7 +74,7 @@ export default function CampagnesPage() {
             nom: formData.nom,
             dateDebut: formData.dateDebut,
             dateFin: formData.dateFin,
-            statut: formData.statutId ? { id: formData.statutId } : null,
+            statut: formData.statut,
         };
 
         try {
@@ -96,9 +86,13 @@ export default function CampagnesPage() {
             if (res.ok) {
                 setIsModalOpen(false);
                 fetchData();
+            } else {
+                const errorData = await res.json();
+                alert(errorData.message || "Une erreur est survenue lors de l'enregistrement de la campagne.");
             }
         } catch (error) {
             console.error("Erreur:", error);
+            alert("Erreur de connexion avec le serveur.");
         }
     };
 
@@ -114,14 +108,42 @@ export default function CampagnesPage() {
         }
     };
 
+    const handleChangeStatus = async (id: string, newStatus: string, actionMsg: string) => {
+        if (confirm(actionMsg)) {
+            const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1002";
+            try {
+                const res = await fetch(`${apiUrl}/campagne-evaluation/${id}`, {
+                    method: 'PATCH',
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ statut: newStatus })
+                });
+                if (res.ok) {
+                    fetchData();
+                } else {
+                    const errorData = await res.json();
+                    alert(errorData.message || "Action impossible.");
+                }
+            } catch (error) {
+                console.error("Erreur:", error);
+            }
+        }
+    };
+
     const getStatusColor = (statusName: string) => {
         switch (statusName) {
-            case 'En Cours': return 'bg-blue-100 text-blue-700';
-            case 'Terminé': return 'bg-green-100 text-green-700';
-            case 'En Attente': return 'bg-yellow-100 text-yellow-700';
-            case 'Non Commencé': return 'bg-slate-100 text-slate-700';
-            case 'Annulé': return 'bg-red-100 text-red-700';
+            case 'EN_COURS': return 'bg-blue-100 text-blue-700';
+            case 'TERMINEE': return 'bg-green-100 text-green-700';
+            case 'ANNULEE': return 'bg-red-100 text-red-700';
             default: return 'bg-slate-100 text-slate-700';
+        }
+    };
+
+    const getStatusLabel = (statusName: string) => {
+        switch (statusName) {
+            case 'EN_COURS': return 'En Cours';
+            case 'TERMINEE': return 'Terminée';
+            case 'ANNULEE': return 'Annulée';
+            default: return statusName || 'Non défini';
         }
     };
 
@@ -206,14 +228,22 @@ export default function CampagnesPage() {
                                             <span className="text-slate-600 font-medium text-[13px]">{el.dateFin ? new Date(el.dateFin).toLocaleDateString('fr-FR') : '-'}</span>
                                         </td>
                                         <td className="py-4 px-6">
-                                            <span className={`inline-flex items-center px-2.5 py-1 rounded-full font-bold text-[11px] uppercase tracking-wide ${el.statut ? getStatusColor(el.statut.nom) : 'bg-slate-100 text-slate-500'}`}>
-                                                {el.statut?.nom || 'Non défini'}
+                                            <span className={`inline-flex items-center px-2.5 py-1 rounded-full font-bold text-[11px] uppercase tracking-wide ${el.statut ? getStatusColor(el.statut) : 'bg-slate-100 text-slate-500'}`}>
+                                                {el.statut ? getStatusLabel(el.statut) : 'Non défini'}
                                             </span>
                                         </td>
-                                        <td className="py-4 px-6 text-right w-24">
+                                        <td className="py-4 px-6 text-right w-36">
                                             <div className="flex items-center justify-end gap-2">
-                                                <button onClick={() => openEditModal(el)} className="p-2 text-slate-400 hover:text-[#2b8aef] hover:bg-[#2b8aef]/10 rounded-lg transition-colors"><Edit2 size={16} /></button>
-                                                <button onClick={() => handleDelete(el.id)} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"><Trash2 size={16} /></button>
+                                                {el.statut === "EN_COURS" ? (
+                                                    <>
+                                                        <button title="Terminer la campagne" onClick={() => handleChangeStatus(el.id, "TERMINEE", "Voulez-vous vraiment clore cette campagne (Terminée) ?")} className="p-2 text-slate-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"><CheckCircle size={16} /></button>
+                                                        <button title="Annuler la campagne" onClick={() => handleChangeStatus(el.id, "ANNULEE", "Voulez-vous vraiment annuler cette campagne ?")} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"><XCircle size={16} /></button>
+                                                    </>
+                                                ) : (
+                                                    <button title="Rouvrir la campagne" onClick={() => handleChangeStatus(el.id, "EN_COURS", "Voulez-vous rouvrir cette campagne ?")} className="p-2 text-slate-400 hover:text-[#6b25f3] hover:bg-purple-50 rounded-lg transition-colors"><RefreshCw size={16} /></button>
+                                                )}
+                                                <button title="Modifier" onClick={() => openEditModal(el)} className="p-2 text-slate-400 hover:text-[#2b8aef] hover:bg-[#2b8aef]/10 rounded-lg transition-colors"><Edit2 size={16} /></button>
+                                                <button title="Supprimer" onClick={() => handleDelete(el.id)} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"><Trash2 size={16} /></button>
                                             </div>
                                         </td>
                                     </tr>
@@ -264,6 +294,7 @@ export default function CampagnesPage() {
                                         <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Date de fin</label>
                                         <input
                                             type="date"
+                                            min={new Date().toISOString().split('T')[0]} // Ne permet pas via le calendrier HTML de sélectionner une date passée
                                             value={formData.dateFin}
                                             onChange={(e) => setFormData({ ...formData, dateFin: e.target.value })}
                                             className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6b25f3]/20 focus:border-[#6b25f3]/50 transition-all"
@@ -271,19 +302,20 @@ export default function CampagnesPage() {
                                     </div>
                                 </div>
 
-                                <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Statut Initial</label>
-                                    <select
-                                        value={formData.statutId}
-                                        onChange={(e) => setFormData({ ...formData, statutId: e.target.value })}
-                                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6b25f3]/20 transition-all border-r-[16px] border-r-transparent"
-                                    >
-                                        <option value="">Sélectionner un statut...</option>
-                                        {statuts.map(s => (
-                                            <option key={s.id} value={s.id}>{s.nom}</option>
-                                        ))}
-                                    </select>
-                                </div>
+                                {editingElement && (
+                                    <div className="space-y-1.5">
+                                        <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Statut Initial</label>
+                                        <select
+                                            value={formData.statut}
+                                            onChange={(e) => setFormData({ ...formData, statut: e.target.value })}
+                                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6b25f3]/20 transition-all border-r-[16px] border-r-transparent"
+                                        >
+                                            <option value="EN_COURS">En Cours</option>
+                                            <option value="TERMINEE">Terminée</option>
+                                            <option value="ANNULEE">Annulée</option>
+                                        </select>
+                                    </div>
+                                )}
                             </div>
 
                             <div className="mt-8 flex gap-3">

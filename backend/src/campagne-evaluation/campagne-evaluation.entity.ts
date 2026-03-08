@@ -1,6 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
-import { Statut } from '../statut/statut.entity';
+import { StatutCampagne } from '../common/enums/statut-campagne.enum';
 
 @Entity()
 export class CampagneEvaluation {
@@ -20,8 +20,7 @@ export class CampagneEvaluation {
     @Column({ type: 'timestamp', nullable: true })
     dateFin: Date;
 
-    @ApiProperty({ type: () => Statut })
-    @ManyToOne(() => Statut, { eager: true, nullable: true })
-    @JoinColumn({ name: 'statutId' })
-    statut: Statut;
+    @ApiProperty({ enum: StatutCampagne })
+    @Column({ type: 'enum', enum: StatutCampagne, default: StatutCampagne.EN_COURS })
+    statut: StatutCampagne;
 }

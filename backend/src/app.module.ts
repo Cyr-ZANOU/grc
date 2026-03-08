@@ -12,8 +12,7 @@ import { PermissionModule } from './permission/permission.module';
 import { Permission } from './permission/permission.entity';
 import { AffectationActifModule } from './affectation-actif/affectation-actif.module';
 import { AffectationActif } from './affectation-actif/affectation-actif.entity';
-import { StatutModule } from './statut/statut.module';
-import { Statut } from './statut/statut.entity';
+
 import { CampagneEvaluationModule } from './campagne-evaluation/campagne-evaluation.module';
 import { CampagneEvaluation } from './campagne-evaluation/campagne-evaluation.entity';
 import { CriticiteModule } from './criticite/criticite.module';
@@ -52,8 +51,11 @@ import { NiveauDeConformiteQualificationConformiteModule } from './niveau-de-con
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuditLogModule } from './audit-log/audit-log.module';
 import { VerificationIdentiteModule } from './verification-identite/verification-identite.module';
+import { ScheduleModule } from '@nestjs/schedule';
+
 @Module({
   imports: [
+    ScheduleModule.forRoot(),
     TypeOrmModule.forRoot({
       type: 'postgres',
       url: process.env.DATABASE_URL || 'postgresql://grc_user:grc_password@localhost:5432/grc_db',
@@ -67,7 +69,7 @@ import { VerificationIdentiteModule } from './verification-identite/verification
     RoleModule,
     PermissionModule,
     AffectationActifModule,
-    StatutModule,
+
     CampagneEvaluationModule,
     CriticiteModule,
     QualificationCriticiteModule,

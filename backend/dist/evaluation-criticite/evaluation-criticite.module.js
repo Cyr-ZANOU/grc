@@ -12,12 +12,14 @@ const typeorm_1 = require("@nestjs/typeorm");
 const evaluation_criticite_service_1 = require("./evaluation-criticite.service");
 const evaluation_criticite_controller_1 = require("./evaluation-criticite.controller");
 const evaluation_criticite_entity_1 = require("./evaluation-criticite.entity");
+const note_criticite_entity_1 = require("../note-criticite/note-criticite.entity");
+const qualification_criticite_entity_1 = require("../qualification-criticite/qualification-criticite.entity");
 let EvaluationCriticiteModule = class EvaluationCriticiteModule {
 };
 exports.EvaluationCriticiteModule = EvaluationCriticiteModule;
 exports.EvaluationCriticiteModule = EvaluationCriticiteModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([evaluation_criticite_entity_1.EvaluationCriticite])],
+        imports: [typeorm_1.TypeOrmModule.forFeature([evaluation_criticite_entity_1.EvaluationCriticite, note_criticite_entity_1.NoteCriticite, qualification_criticite_entity_1.QualificationCriticite])],
         controllers: [evaluation_criticite_controller_1.EvaluationCriticiteController],
         providers: [evaluation_criticite_service_1.EvaluationCriticiteService]
     })

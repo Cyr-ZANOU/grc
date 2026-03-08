@@ -19,6 +19,9 @@ export class ActifInformationnel {
   @Column({ type: 'varchar', nullable: true })
   type: string;
 
+  @Column({ name: 'organisationId', nullable: true })
+  organisationId: string;
+
   @ApiProperty({ type: () => require('../organisation/organisation.entity').Organisation })
   @ManyToOne('Organisation', { eager: true, nullable: true })
   @JoinColumn({ name: 'organisationId' })

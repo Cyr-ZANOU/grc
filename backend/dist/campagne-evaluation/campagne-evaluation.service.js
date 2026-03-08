@@ -17,17 +17,40 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const campagne_evaluation_entity_1 = require("./campagne-evaluation.entity");
+const statut_campagne_enum_1 = require("../common/enums/statut-campagne.enum");
 let CampagneEvaluationService = class CampagneEvaluationService {
     campagneRepository;
     constructor(campagneRepository) {
         this.campagneRepository = campagneRepository;
     }
-    create(createDto) {
+    async verifierValiditeCampagne(statut, dateFinStr, idExclude) {
+        if (statut === statut_campagne_enum_1.StatutCampagne.EN_COURS) {
+            const qb = this.campagneRepository.createQueryBuilder('c')
+                .where('c.statut = :statut', { statut: statut_campagne_enum_1.StatutCampagne.EN_COURS });
+            if (idExclude) {
+                qb.andWhere('c.id != :id', { id: idExclude });
+            }
+            const existCampagne = await qb.getOne();
+            if (existCampagne) {
+                throw new common_1.BadRequestException("Une autre campagne est déjà En Cours. Veuillez la terminer ou l'annuler avant d'en lancer ou d'en rouvrir une autre.");
+            }
+        }
+        if (dateFinStr && (statut === statut_campagne_enum_1.StatutCampagne.EN_COURS || !statut)) {
+            const dateFin = new Date(dateFinStr);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            if (dateFin < today) {
+                throw new common_1.BadRequestException("La date de fin ne peut pas être dans le passé.");
+            }
+        }
+    }
+    async create(createDto) {
+        await this.verifierValiditeCampagne(createDto.statut || statut_campagne_enum_1.StatutCampagne.EN_COURS, createDto.dateFin);
         const etape = this.campagneRepository.create(createDto);
         return this.campagneRepository.save(etape);
     }
     findAll() {
-        return this.campagneRepository.find();
+        return this.campagneRepository.find({ order: { dateDebut: 'DESC' } });
     }
     findOne(id) {
         return this.campagneRepository.findOne({ where: { id } });
@@ -37,6 +60,9 @@ let CampagneEvaluationService = class CampagneEvaluationService {
         if (!etape) {
             throw new common_1.NotFoundException(`Campagne #${id} non trouvée`);
         }
+        const futurStatut = updateDto.statut || etape.statut;
+        const futurDateFin = updateDto.dateFin || etape.dateFin;
+        await this.verifierValiditeCampagne(futurStatut, futurDateFin, id);
         const updated = Object.assign(etape, updateDto);
         return this.campagneRepository.save(updated);
     }

@@ -7,4 +7,6 @@ export class CreateActifInformationnelDto {
   description?: string;
   @ApiPropertyOptional()
   type?: string;
+  @ApiPropertyOptional()
+  organisationId?: string;
 }

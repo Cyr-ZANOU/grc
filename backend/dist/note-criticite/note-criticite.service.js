@@ -28,6 +28,12 @@ let NoteCriticiteService = class NoteCriticiteService {
     findOne(id) {
         return this.repository.findOneBy({ id });
     }
+    findByEvaluationId(evaluationId) {
+        return this.repository.find({
+            where: { evaluationId },
+            relations: ['niveauQualification', 'niveauQualification.qualification']
+        });
+    }
     create(createDto) {
         const entity = this.repository.create(createDto);
         return this.repository.save(entity);

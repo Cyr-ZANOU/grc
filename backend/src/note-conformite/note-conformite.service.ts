@@ -9,7 +9,7 @@ export class NoteConformiteService {
   constructor(
     @InjectRepository(NoteConformite)
     private readonly repository: Repository<NoteConformite>,
-  ) {}
+  ) { }
 
   findAll() {
     return this.repository.find();
@@ -17,6 +17,13 @@ export class NoteConformiteService {
 
   findOne(id: string) {
     return this.repository.findOneBy({ id });
+  }
+
+  findByEvaluationId(evaluationId: string) {
+    return this.repository.find({
+      where: { evaluationId },
+      relations: ['niveauQualification', 'niveauQualification.qualification']
+    });
   }
 
   create(createDto: CreateNoteConformiteDto) {

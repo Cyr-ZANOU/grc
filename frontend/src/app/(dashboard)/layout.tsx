@@ -15,15 +15,49 @@ export default function DashboardLayout({
     const router = useRouter();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [user, setUser] = useState<any>(null);
+    const [groupedAssets, setGroupedAssets] = useState<Record<string, any[]>>({});
+    const [loadingAssets, setLoadingAssets] = useState(true);
 
     useEffect(() => {
         const storedUser = localStorage.getItem("user");
         if (!storedUser) {
             router.push("/");
         } else {
-            setUser(JSON.parse(storedUser));
+            const parsedUser = JSON.parse(storedUser);
+            setUser(parsedUser);
+            fetchAndGroupAssets(parsedUser);
         }
     }, [router]);
+
+    const fetchAndGroupAssets = async (currentUser: any) => {
+        try {
+            const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1002";
+            const res = await fetch(`${apiUrl}/affectation-actif`);
+            if (res.ok) {
+                const allAffectations: any[] = await res.json();
+
+                // Filtrer pour l'utilisateur
+                const myAssignments = allAffectations.filter(a =>
+                    a.utilisateur?.npi === currentUser.NPI ||
+                    a.utilisateur?.email === currentUser.Email
+                );
+
+                // Grouper par organisation
+                const grouped: Record<string, any[]> = {};
+                myAssignments.forEach(assignment => {
+                    const orgName = assignment.actif?.organisation?.nom || "Sans Organisation";
+                    if (!grouped[orgName]) grouped[orgName] = [];
+                    grouped[orgName].push(assignment.actif);
+                });
+
+                setGroupedAssets(grouped);
+            }
+        } catch (error) {
+            console.error("Erreur sidebar assets:", error);
+        } finally {
+            setLoadingAssets(false);
+        }
+    };
 
     const userInitials = user
         ? `${user.Prenoms?.charAt(0) || ''}${user.Nom?.charAt(0) || ''}`.toUpperCase()
@@ -44,6 +78,7 @@ export default function DashboardLayout({
         parametres: false,
         criticite: false,
         conformite: false,
+        mes_actifs: true, // Ouvert par défaut
     });
 
     const toggleMenu = (key: string) => {
@@ -108,7 +143,7 @@ export default function DashboardLayout({
                 </div>
 
                 {/* Navigation */}
-                <nav className="flex-1 overflow-y-auto overflow-x-hidden space-y-1.5 scrollbar-hide">
+                <nav className="flex-1 overflow-y-auto overflow-x-hidden space-y-1.5 scrollbar-hide pb-8">
                     {/* Vue d'ensemble */}
                     <div className="px-4">
                         <Link
@@ -128,23 +163,50 @@ export default function DashboardLayout({
                         </Link>
                     </div>
 
-                    {/* Mes Actifs */}
+                    {/* Mes Actifs - Section Dynamique */}
                     <div className="pt-2 px-4">
-                        <Link
-                            href="/mes-actifs"
-                            className={`flex items-center py-3.5 rounded-2xl transition-all relative group ${isSidebarCollapsed ? "justify-center px-0" : "gap-4 px-4"} ${pathname === "/mes-actifs"
+                        <button
+                            onClick={() => handleMenuClick("mes_actifs")}
+                            className={`w-full flex items-center py-3.5 rounded-2xl transition-all group ${isSidebarCollapsed ? "justify-center px-0" : "justify-between px-4"} ${pathname.startsWith("/mes-actifs")
                                 ? "text-[#6b25f3] font-bold bg-[#f8f5ff] shadow-sm shadow-[#6b25f3]/5"
                                 : "text-slate-500 font-semibold hover:text-slate-700 hover:bg-slate-50"
                                 }`}
                         >
-                            {pathname === "/mes-actifs" && (
-                                <div className={`absolute left-0 w-1 h-8 bg-[#6b25f3] ${isSidebarCollapsed ? "rounded-r-md -left-4" : "rounded-r-lg"}`} />
+                            <div className="flex items-center gap-4">
+                                <Briefcase size={22} className={`shrink-0 ${pathname.startsWith("/mes-actifs") ? "text-[#6b25f3]" : "text-slate-400 group-hover:text-slate-600"}`} />
+                                <span className={`text-[15.5px] whitespace-nowrap ${isSidebarCollapsed ? "hidden" : "block"}`}>
+                                    Mes Actifs
+                                </span>
+                            </div>
+                            {!isSidebarCollapsed && (
+                                <ChevronRight size={16} className={`shrink-0 transition-transform duration-200 ${openMenus.mes_actifs ? "rotate-90" : ""}`} />
                             )}
-                            <Briefcase size={22} className={`shrink-0 ${pathname === "/mes-actifs" ? "text-[#6b25f3]" : "text-slate-400 group-hover:text-slate-600"}`} />
-                            <span className={`text-[15.5px] whitespace-nowrap ${isSidebarCollapsed ? "hidden" : "block"}`}>
-                                Mes Actifs
-                            </span>
-                        </Link>
+                        </button>
+
+                        <div className={`overflow-hidden transition-all duration-300 ease-in-out ${openMenus.mes_actifs && !isSidebarCollapsed ? "max-h-[1000px] opacity-100 mt-1" : "max-h-0 opacity-0"}`}>
+                            {Object.entries(groupedAssets).map(([org, assets]) => (
+                                <div key={org} className="mb-4">
+                                    <div className="flex items-center gap-2 pl-6 py-2">
+                                        <Building2 size={12} className="text-[#6b25f3]" />
+                                        <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest">{org}</span>
+                                    </div>
+                                    <div className="flex flex-col space-y-0.5 pl-6">
+                                        {assets.map((asset) => (
+                                            <Link
+                                                key={asset.id}
+                                                href={`/mes-actifs/${asset.id}`}
+                                                className={`py-2 px-6 text-[14px] font-medium border-l border-slate-100 transition-all hover:border-[#6b25f3] ${pathname.includes(`/mes-actifs/${asset.id}`) ? "text-[#6b25f3] border-[#6b25f3] bg-gradient-to-r from-[#f8f5ff] to-transparent font-bold" : "text-slate-500 border-slate-100 hover:text-slate-700"}`}
+                                            >
+                                                {asset.nom}
+                                            </Link>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                            {Object.keys(groupedAssets).length === 0 && !loadingAssets && (
+                                <div className="pl-14 py-4 text-xs text-slate-400 font-medium italic">Aucun actif assigné</div>
+                            )}
+                        </div>
                     </div>
 
                     {/* Campagnes d'évaluation */}
@@ -297,8 +359,8 @@ export default function DashboardLayout({
                         <div className={`overflow-hidden transition-all duration-300 ease-in-out ${openMenus.criticite && !isSidebarCollapsed ? "max-h-64 opacity-100 mt-1" : "max-h-0 opacity-0"}`}>
                             <div className="flex flex-col space-y-1 pl-14 pr-2">
                                 <Link
-                                    href="/niveau-qualification-criticite"
-                                    className={`py-2.5 text-[15px] font-medium rounded-xl px-4 transition-colors whitespace-nowrap ${pathname.startsWith("/niveau-qualification-criticite") ? "text-[#6b25f3] bg-[#f8f5ff] font-bold" : "text-slate-400 hover:text-slate-700 hover:bg-slate-50"}`}
+                                    href="/grille-criticite"
+                                    className={`py-2.5 text-[15px] font-medium rounded-xl px-4 transition-colors whitespace-nowrap ${pathname.startsWith("/grille-criticite") ? "text-[#6b25f3] bg-[#f8f5ff] font-bold" : "text-slate-400 hover:text-slate-700 hover:bg-slate-50"}`}
                                 >
                                     Grille de Criticité
                                 </Link>

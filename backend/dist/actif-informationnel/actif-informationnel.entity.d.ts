@@ -3,5 +3,6 @@ export declare class ActifInformationnel {
     nom: string;
     description: string;
     type: string;
+    organisationId: string;
     organisation: any;
 }

@@ -26,8 +26,14 @@ let EvaluationCriticiteController = class EvaluationCriticiteController {
     create(createDto) {
         return this.service.create(createDto);
     }
+    saveNote(dto) {
+        return this.service.saveNote(dto);
+    }
     findAll() {
         return this.service.findAll();
+    }
+    findByActif(actifId) {
+        return this.service.findByActif(actifId);
     }
     findOne(id) {
         return this.service.findOne(id);
@@ -50,6 +56,14 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], EvaluationCriticiteController.prototype, "create", null);
 __decorate([
+    (0, common_1.Post)('save-note'),
+    (0, swagger_1.ApiOperation)({ summary: 'Enregistrer une note et créer evaluation si necessaire' }),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], EvaluationCriticiteController.prototype, "saveNote", null);
+__decorate([
     (0, common_1.Get)(),
     (0, swagger_1.ApiOperation)({ summary: 'Lister tous les elements' }),
     (0, swagger_1.ApiResponse)({ type: [evaluation_criticite_entity_1.EvaluationCriticite] }),
@@ -57,6 +71,15 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], EvaluationCriticiteController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)('actif/:actifId'),
+    (0, swagger_1.ApiOperation)({ summary: 'Lister les évaluations par actif' }),
+    (0, swagger_1.ApiResponse)({ type: [evaluation_criticite_entity_1.EvaluationCriticite] }),
+    __param(0, (0, common_1.Param)('actifId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], EvaluationCriticiteController.prototype, "findByActif", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Récupérer un element par uuid' }),

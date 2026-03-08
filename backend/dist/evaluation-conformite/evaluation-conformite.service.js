@@ -17,33 +17,119 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const evaluation_conformite_entity_1 = require("./evaluation-conformite.entity");
+const note_conformite_entity_1 = require("../note-conformite/note-conformite.entity");
+const qualification_conformite_entity_1 = require("../qualification-conformite/qualification-conformite.entity");
+const statut_evaluation_enum_1 = require("../common/enums/statut-evaluation.enum");
 let EvaluationConformiteService = class EvaluationConformiteService {
     repository;
-    constructor(repository) {
+    noteRepository;
+    qualificationRepository;
+    constructor(repository, noteRepository, qualificationRepository) {
         this.repository = repository;
+        this.noteRepository = noteRepository;
+        this.qualificationRepository = qualificationRepository;
     }
     findAll() {
         return this.repository.find();
     }
+    async findByActif(actifId) {
+        const evaluations = await this.repository.find({
+            where: { actifId },
+            relations: ['campagne'],
+            order: { dateEvaluation: 'DESC' }
+        });
+        const totalQualifications = await this.qualificationRepository.count();
+        return Promise.all(evaluations.map(async (evalItem) => {
+            const noteCount = await this.noteRepository.count({ where: { evaluationId: evalItem.id } });
+            return {
+                ...evalItem,
+                progression: totalQualifications > 0 ? Math.round((noteCount / totalQualifications) * 100) : 0,
+                noteCount,
+                totalQualifications
+            };
+        }));
+    }
     findOne(id) {
         return this.repository.findOneBy({ id });
     }
-    create(createDto) {
+    async create(createDto) {
+        if (createDto.actifId && createDto.campagneId) {
+            const existing = await this.repository.findOne({
+                where: { actifId: createDto.actifId, campagneId: createDto.campagneId }
+            });
+            if (existing) {
+                throw new common_1.BadRequestException("Une évaluation de conformité existe déjà pour cet actif dans cette campagne.");
+            }
+        }
         const entity = this.repository.create(createDto);
         return this.repository.save(entity);
     }
     async update(id, updateDto) {
+        if (updateDto.statut === statut_evaluation_enum_1.StatutEvaluation.A_VALIDER || updateDto.statut === statut_evaluation_enum_1.StatutEvaluation.VALIDEE) {
+            const notes = await this.noteRepository.find({ where: { evaluationId: id } });
+            const totalQualifications = await this.qualificationRepository.count();
+            if (notes.length < totalQualifications) {
+                throw new common_1.BadRequestException(`Impossible de valider : l'évaluation est incomplète. (${notes.length}/${totalQualifications} notes de conformité saisies)`);
+            }
+            const missingValues = notes.filter(n => n.valeur === null || n.valeur === undefined);
+            if (missingValues.length > 0) {
+                throw new common_1.BadRequestException("Impossible de valider : toutes les notes de conformité doivent avoir une valeur.");
+            }
+        }
         await this.repository.update(id, updateDto);
         return this.findOne(id);
     }
     async remove(id) {
         await this.repository.delete(id);
     }
+    async saveNote(dto) {
+        let evaluation = await this.repository.findOne({
+            where: { actifId: dto.actifId, campagneId: dto.campagneId }
+        });
+        if (!evaluation) {
+            evaluation = this.repository.create({
+                actifId: dto.actifId,
+                campagneId: dto.campagneId,
+                statut: statut_evaluation_enum_1.StatutEvaluation.EN_COURS,
+                dateEvaluation: new Date()
+            });
+            evaluation = await this.repository.save(evaluation);
+        }
+        const existingNotes = await this.noteRepository.find({
+            where: { evaluationId: evaluation.id },
+            relations: ['niveauQualification', 'niveauQualification.qualification']
+        });
+        let targetNote = existingNotes.find(n => n.niveauQualification?.qualification?.id === dto.qualificationId ||
+            n.niveauQualification?.qualificationConformiteId === dto.qualificationId);
+        if (targetNote) {
+            targetNote.valeur = dto.valeur;
+            targetNote.dateNote = new Date();
+            const updatedNote = {
+                ...targetNote,
+                niveauQualification: { id: dto.niveauQualificationId }
+            };
+            await this.noteRepository.save(updatedNote);
+        }
+        else {
+            const newNote = this.noteRepository.create({
+                evaluationId: evaluation.id,
+                valeur: dto.valeur,
+                dateNote: new Date(),
+                niveauQualification: { id: dto.niveauQualificationId }
+            });
+            await this.noteRepository.save(newNote);
+        }
+        return evaluation;
+    }
 };
 exports.EvaluationConformiteService = EvaluationConformiteService;
 exports.EvaluationConformiteService = EvaluationConformiteService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, typeorm_1.InjectRepository)(evaluation_conformite_entity_1.EvaluationConformite)),
-    __metadata("design:paramtypes", [typeorm_2.Repository])
+    __param(1, (0, typeorm_1.InjectRepository)(note_conformite_entity_1.NoteConformite)),
+    __param(2, (0, typeorm_1.InjectRepository)(qualification_conformite_entity_1.QualificationConformite)),
+    __metadata("design:paramtypes", [typeorm_2.Repository,
+        typeorm_2.Repository,
+        typeorm_2.Repository])
 ], EvaluationConformiteService);
 //# sourceMappingURL=evaluation-conformite.service.js.map

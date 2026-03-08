@@ -1,5 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
+import { StatutMiseEnConformite } from '../common/enums/statut-mise-en-conformite.enum';
 
 @Entity()
 export class EtapeMiseEnConformite {
@@ -26,4 +27,8 @@ export class EtapeMiseEnConformite {
   @ApiProperty()
   @Column({ type: 'varchar', nullable: true })
   preuve: string;
+
+  @ApiProperty({ enum: StatutMiseEnConformite })
+  @Column({ type: 'enum', enum: StatutMiseEnConformite, default: StatutMiseEnConformite.EN_COURS })
+  statut: StatutMiseEnConformite;
 }

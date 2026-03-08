@@ -29,6 +29,9 @@ let NoteConformiteController = class NoteConformiteController {
     findAll() {
         return this.service.findAll();
     }
+    findByEvaluationId(evaluationId) {
+        return this.service.findByEvaluationId(evaluationId);
+    }
     findOne(id) {
         return this.service.findOne(id);
     }
@@ -57,6 +60,15 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], NoteConformiteController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)('evaluation/:evaluationId'),
+    (0, swagger_1.ApiOperation)({ summary: 'Lister les notes par évaluation' }),
+    (0, swagger_1.ApiResponse)({ type: [note_conformite_entity_1.NoteConformite] }),
+    __param(0, (0, common_1.Param)('evaluationId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], NoteConformiteController.prototype, "findByEvaluationId", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Récupérer un element par uuid' }),

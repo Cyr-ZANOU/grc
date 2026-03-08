@@ -7,7 +7,7 @@ import { CreateEvaluationCriticiteDto } from './create-evaluation-criticite.dto'
 @ApiTags('EvaluationCriticite')
 @Controller('evaluation-criticite')
 export class EvaluationCriticiteController {
-  constructor(private readonly service: EvaluationCriticiteService) {}
+  constructor(private readonly service: EvaluationCriticiteService) { }
 
   @Post()
   @ApiOperation({ summary: 'Créer un element' })
@@ -16,11 +16,24 @@ export class EvaluationCriticiteController {
     return this.service.create(createDto);
   }
 
+  @Post('save-note')
+  @ApiOperation({ summary: 'Enregistrer une note et créer evaluation si necessaire' })
+  saveNote(@Body() dto: { actifId: string; campagneId: string; qualificationId: string; niveauQualificationId: string; valeur: number }) {
+    return this.service.saveNote(dto);
+  }
+
   @Get()
   @ApiOperation({ summary: 'Lister tous les elements' })
   @ApiResponse({ type: [EvaluationCriticite] })
   findAll() {
     return this.service.findAll();
+  }
+
+  @Get('actif/:actifId')
+  @ApiOperation({ summary: 'Lister les évaluations par actif' })
+  @ApiResponse({ type: [EvaluationCriticite] })
+  findByActif(@Param('actifId') actifId: string) {
+    return this.service.findByActif(actifId);
   }
 
   @Get(':id')

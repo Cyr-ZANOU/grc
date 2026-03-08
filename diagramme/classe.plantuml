@@ -48,13 +48,25 @@ ActifInformationnel "1" -- "0..*" AffectationActif
 Role "1" -- "0..*" AffectationActif
 
 ' =======================
-'        STATUT (INDUSTRIEL)
+'        ENUMERATIONS
 ' =======================
 
-class Statut {
-  +id: UUID
-  +nom: String
-}
+' EnumStatutCampagne {
+'   EN_COURS
+'   TERMINEE
+'   ANNULEE
+' }
+
+' EnumStatutEvaluation {
+'   EN_COURS
+'   A_VALIDER
+'   VALIDEE
+' }
+
+' EnumStatutMiseEnConformite {
+'   EN_COURS
+'   TERMINEE
+' }
 
 ' =======================
 '        CAMPAGNE
@@ -65,9 +77,8 @@ class CampagneEvaluation {
   +nom: String
   +dateDebut: Date
   +dateFin: Date
+  +statut: EnumStatutCampagne
 }
-
-CampagneEvaluation "0..*" -- "1" Statut
 
 ' =======================
 '        CRITICITE
@@ -100,9 +111,8 @@ class EvaluationCriticite {
   +id: UUID
   +ordre: Number
   +dateEvaluation: Date
+  +statut: EnumStatutEvaluation
 }
-
-EvaluationCriticite "0..*" -- "1" Statut
 
 class NoteCriticite {
   +id: UUID
@@ -137,9 +147,8 @@ class EvaluationConformite {
   +id: UUID
   +ordre: Number
   +dateEvaluation: Date
+  +statut: EnumStatutEvaluation
 }
-
-EvaluationConformite "0..*" -- "1" Statut
 
 class NiveauConformite {
   +id: UUID
@@ -154,6 +163,7 @@ class NiveauDeConformiteQualificationConformite {
 
 class NoteConformite {
   +id: UUID
+  +valeur: Number
   +dateNote: Date
 }
 
@@ -175,6 +185,7 @@ class MiseEnConformite {
   +description : String
   +dateCible: Date
   +dateRealisation: Date
+  +statut: EnumStatutMiseEnConformite
 }
 
 
@@ -185,11 +196,8 @@ class EtapeMiseEnConformite {
   +dateRealisation: Date
   +ordre: Number
   +preuve: String
+  +statut: EnumStatutMiseEnConformite
 }
-
-
-MiseEnConformite "0..*" -- "1" Statut
-EtapeMiseEnConformite "0..*" -- "1" Statut
 EtapeMiseEnConformite "0..*" -- "1" MiseEnConformite
 
 

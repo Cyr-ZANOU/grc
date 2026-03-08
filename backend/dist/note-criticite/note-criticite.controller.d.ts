@@ -7,6 +7,7 @@ export declare class NoteCriticiteController {
     create(createDto: CreateNoteCriticiteDto): Promise<NoteCriticite[]>;
     findAll(): Promise<NoteCriticite[]>;
     findOne(id: string): Promise<NoteCriticite | null>;
+    findByEvaluationId(evaluationId: string): Promise<NoteCriticite[]>;
     update(id: string, updateDto: any): Promise<NoteCriticite | null>;
     remove(id: string): Promise<void>;
 }

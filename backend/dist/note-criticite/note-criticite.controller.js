@@ -32,6 +32,9 @@ let NoteCriticiteController = class NoteCriticiteController {
     findOne(id) {
         return this.service.findOne(id);
     }
+    findByEvaluationId(evaluationId) {
+        return this.service.findByEvaluationId(evaluationId);
+    }
     update(id, updateDto) {
         return this.service.update(id, updateDto);
     }
@@ -66,6 +69,15 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)
 ], NoteCriticiteController.prototype, "findOne", null);
+__decorate([
+    (0, common_1.Get)('evaluation/:evaluationId'),
+    (0, swagger_1.ApiOperation)({ summary: 'Lister les notes par evaluation' }),
+    (0, swagger_1.ApiResponse)({ type: [note_criticite_entity_1.NoteCriticite] }),
+    __param(0, (0, common_1.Param)('evaluationId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], NoteCriticiteController.prototype, "findByEvaluationId", null);
 __decorate([
     (0, common_1.Patch)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Mettre à jour un element' }),

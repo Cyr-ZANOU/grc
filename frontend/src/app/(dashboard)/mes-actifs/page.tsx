@@ -139,7 +139,11 @@ export default function MesActifsPage() {
                                     // Determines if access is active based on dates Let's assume active unless dateFin indicates otherwise
                                     const isActive = !a.dateFin || new Date(a.dateFin).getTime() > new Date().getTime();
                                     return (
-                                        <tr key={a.id} className="border-b border-slate-50 hover:bg-slate-50/80 transition-colors group">
+                                        <tr
+                                            key={a.id}
+                                            onClick={() => router.push(`/mes-actifs/${a.actif?.id}`)}
+                                            className="border-b border-slate-50 hover:bg-slate-50/80 transition-colors group cursor-pointer"
+                                        >
 
                                             {/* Actif Informationnel */}
                                             <td className="py-4 px-6">
@@ -193,14 +197,14 @@ export default function MesActifsPage() {
                                             </td>
 
                                             {/* Actions */}
-                                            <td className="py-4 px-6 text-right">
+                                            <td className="py-4 px-6 text-right" onClick={(e) => e.stopPropagation()}>
                                                 <div className="flex items-center justify-end gap-2">
-                                                    <button type="button" title="Évaluer la criticité" className="p-2.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition-colors shrink-0">
+                                                    <Link href={`/mes-actifs/${a.actif?.id}/criticite`} title="Évaluer la criticité" className="p-2.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition-colors shrink-0">
                                                         <AlertTriangle size={18} />
-                                                    </button>
-                                                    <button type="button" title="Évaluer la conformité" className="p-2.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-colors shrink-0">
+                                                    </Link>
+                                                    <Link href={`/mes-actifs/${a.actif?.id}/conformite`} title="Évaluer la conformité" className="p-2.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-colors shrink-0">
                                                         <ClipboardList size={18} />
-                                                    </button>
+                                                    </Link>
                                                     <button type="button" title="Plan de mise en conformité" className="p-2.5 text-slate-400 hover:text-[#6b25f3] hover:bg-[#f8f5ff] rounded-xl transition-colors shrink-0">
                                                         <Wrench size={18} />
                                                     </button>

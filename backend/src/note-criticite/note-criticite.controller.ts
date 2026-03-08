@@ -7,7 +7,7 @@ import { CreateNoteCriticiteDto } from './create-note-criticite.dto';
 @ApiTags('NoteCriticite')
 @Controller('note-criticite')
 export class NoteCriticiteController {
-  constructor(private readonly service: NoteCriticiteService) {}
+  constructor(private readonly service: NoteCriticiteService) { }
 
   @Post()
   @ApiOperation({ summary: 'Créer un element' })
@@ -28,6 +28,13 @@ export class NoteCriticiteController {
   @ApiResponse({ type: NoteCriticite })
   findOne(@Param('id') id: string) {
     return this.service.findOne(id);
+  }
+
+  @Get('evaluation/:evaluationId')
+  @ApiOperation({ summary: 'Lister les notes par evaluation' })
+  @ApiResponse({ type: [NoteCriticite] })
+  findByEvaluationId(@Param('evaluationId') evaluationId: string) {
+    return this.service.findByEvaluationId(evaluationId);
   }
 
   @Patch(':id')
