@@ -131,9 +131,9 @@ export default function CriticitesPage() {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-white border-b border-slate-100">
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Nom</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Coefficient</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Nom</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Coefficient</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -149,7 +149,7 @@ export default function CriticitesPage() {
                                                 <div className="w-10 h-10 rounded-xl bg-[#fff4f4] flex items-center justify-center text-[#ff4e4e] shrink-0">
                                                     <AlertTriangle size={18} />
                                                 </div>
-                                                <span className="font-bold text-slate-800 text-[14.5px]">{el.nom || '-'}</span>
+                                                <span className="font-bold text-slate-800 text-sm">{el.nom || '-'}</span>
                                             </div>
                                         </td>
                                         <td className="py-4 px-6">
@@ -186,7 +186,7 @@ export default function CriticitesPage() {
                         <form onSubmit={handleSubmit} className="p-6">
                             <div className="space-y-5">
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Nom</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Nom</label>
                                     <input
                                         type="text"
                                         required
@@ -197,7 +197,7 @@ export default function CriticitesPage() {
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Coefficient</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Coefficient</label>
                                     <input
                                         type="number"
                                         step="0.1"

@@ -121,8 +121,8 @@ export default function StatutsPage() {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-white border-b border-slate-100">
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Nom du statut</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Nom du statut</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -138,7 +138,7 @@ export default function StatutsPage() {
                                                 <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
                                                     <CheckCircle size={18} />
                                                 </div>
-                                                <span className="font-bold text-slate-800 text-[14.5px]">{el.nom || '-'}</span>
+                                                <span className="font-bold text-slate-800 text-sm">{el.nom || '-'}</span>
                                             </div>
                                         </td>
                                         <td className="py-4 px-6 text-right">
@@ -170,7 +170,7 @@ export default function StatutsPage() {
                         <form onSubmit={handleSubmit} className="p-6">
                             <div className="space-y-5">
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Nom du statut</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Nom du statut</label>
                                     <input
                                         type="text"
                                         required

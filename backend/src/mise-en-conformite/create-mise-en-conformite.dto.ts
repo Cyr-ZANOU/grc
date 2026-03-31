@@ -7,4 +7,8 @@ export class CreateMiseEnConformiteDto {
   dateCible?: Date;
   @ApiPropertyOptional()
   dateRealisation?: Date;
+  @ApiPropertyOptional()
+  actifId?: string;
+  @ApiPropertyOptional()
+  evaluationConformiteId?: string;
 }

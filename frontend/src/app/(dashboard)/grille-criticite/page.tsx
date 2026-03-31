@@ -162,7 +162,7 @@ export default function NiveauQualificationCriticitePage() {
                         <div key={critName} className="bg-white rounded-[1.25rem] shadow-[0_4px_16px_rgba(0,0,0,0.02)] border border-slate-100/50 overflow-hidden mb-8">
                             <div className="p-6 border-b border-slate-100 flex items-center gap-3">
                                 <div className={`w-4 h-4 rounded-full ${colors.dot}`}></div>
-                                <h3 className={`text-[17px] font-black uppercase tracking-wide ${colors.text}`}>
+                                <h3 className={`text-lg font-black uppercase tracking-wide ${colors.text}`}>
                                     {critName}
                                 </h3>
                             </div>
@@ -171,11 +171,11 @@ export default function NiveauQualificationCriticitePage() {
                                 <table className="w-full text-left border-collapse">
                                     <thead>
                                         <tr className="bg-white border-b border-slate-100">
-                                            <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider">#</th>
-                                            <th className="py-4 px-6 text-[12px] font-extrabold text-slate-800 w-[20%]">Question</th>
-                                            <th className="py-4 px-6 text-[12px] font-extrabold text-slate-800 w-[25%]">Description / Objectif</th>
+                                            <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider">#</th>
+                                            <th className="py-4 px-6 text-xs font-extrabold text-slate-800 w-[20%]">Question</th>
+                                            <th className="py-4 px-6 text-xs font-extrabold text-slate-800 w-[25%]">Description / Objectif</th>
                                             {niveaux.map((niv) => (
-                                                <th key={niv.id} className="py-4 px-4 text-[12px] font-extrabold text-slate-800 whitespace-nowrap">
+                                                <th key={niv.id} className="py-4 px-4 text-xs font-extrabold text-slate-800 whitespace-nowrap">
                                                     {niv.nom}
                                                 </th>
                                             ))}
@@ -190,10 +190,10 @@ export default function NiveauQualificationCriticitePage() {
                                                     <td className="py-4 px-6 text-sm font-medium text-slate-400">
                                                         {rowNumber}
                                                     </td>
-                                                    <td className="py-4 px-6 text-[13.5px] font-medium text-slate-700 leading-snug">
+                                                    <td className="py-4 px-6 text-sm font-medium text-slate-700 leading-snug">
                                                         {q.question}
                                                     </td>
-                                                    <td className="py-4 px-6 text-[13px] text-slate-500 leading-snug">
+                                                    <td className="py-4 px-6 text-sm text-slate-500 leading-snug">
                                                         {q.description || "-"}
                                                     </td>
                                                     {niveaux.map((niv) => {
@@ -201,7 +201,7 @@ export default function NiveauQualificationCriticitePage() {
                                                         return (
                                                             <td key={niv.id} className="py-3 px-4 relative group/cell">
                                                                 <div className="min-h-[40px] flex flex-col justify-center">
-                                                                    <span className="text-[13.5px] text-slate-600 font-medium">
+                                                                    <span className="text-sm text-slate-600 font-medium">
                                                                         {cellContent?.description || "-"}
                                                                     </span>
                                                                     <div className="absolute inset-0 bg-[#6b25f3]/5 flex items-center justify-center opacity-0 group-hover/cell:opacity-100 transition-opacity rounded-lg m-1 cursor-pointer border border-[#6b25f3]/20"
@@ -240,7 +240,7 @@ export default function NiveauQualificationCriticitePage() {
                         <form onSubmit={handleSubmit} className="p-6">
                             <div className="space-y-5">
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Niveau de Criticité</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Niveau de Criticité</label>
                                     <select
                                         required
                                         value={formData.niveauId}
@@ -256,7 +256,7 @@ export default function NiveauQualificationCriticitePage() {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Qualification de Criticité</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Qualification de Criticité</label>
                                     <select
                                         required
                                         value={formData.qualificationId}
@@ -276,7 +276,7 @@ export default function NiveauQualificationCriticitePage() {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Valeur de la grille (Description)</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Valeur de la grille (Description)</label>
                                     <textarea
                                         required
                                         value={formData.description}

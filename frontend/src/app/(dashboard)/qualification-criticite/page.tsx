@@ -154,10 +154,10 @@ export default function QualificationCriticitePage() {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-white border-b border-slate-100">
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Criticité</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase w-1/3">Question</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Description</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Criticité</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase w-1/3">Question</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Description</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -178,7 +178,7 @@ export default function QualificationCriticitePage() {
                                                 <div className="mt-0.5 w-9 h-9 rounded-xl bg-[#eaf4ff] flex items-center justify-center text-[#2b8aef] shrink-0">
                                                     <HelpCircle size={16} />
                                                 </div>
-                                                <span className="font-bold text-slate-800 text-[14.5px] leading-snug">{el.question || '-'}</span>
+                                                <span className="font-bold text-slate-800 text-sm leading-snug">{el.question || '-'}</span>
                                             </div>
                                         </td>
                                         <td className="py-4 px-6">
@@ -213,7 +213,7 @@ export default function QualificationCriticitePage() {
                         <form onSubmit={handleSubmit} className="p-6">
                             <div className="space-y-5">
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Criticité cible</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Criticité cible</label>
                                     <select
                                         required
                                         value={formData.criticiteId}
@@ -228,7 +228,7 @@ export default function QualificationCriticitePage() {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Question de qualification</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Question de qualification</label>
                                     <input
                                         type="text"
                                         required
@@ -240,7 +240,7 @@ export default function QualificationCriticitePage() {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Description (Optionnelle)</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Description (Optionnelle)</label>
                                     <textarea
                                         value={formData.description}
                                         onChange={(e) => setFormData({ ...formData, description: e.target.value })}

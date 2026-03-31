@@ -131,9 +131,9 @@ export default function NiveauxCriticitePage() {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-white border-b border-slate-100">
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Niveau</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Valeur</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Niveau</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Valeur</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -149,7 +149,7 @@ export default function NiveauxCriticitePage() {
                                                 <div className="w-10 h-10 rounded-xl bg-[#eaf4ff] flex items-center justify-center text-[#6b25f3] shrink-0">
                                                     <TrendingUp size={18} />
                                                 </div>
-                                                <span className="font-bold text-slate-800 text-[14.5px]">{el.nom || '-'}</span>
+                                                <span className="font-bold text-slate-800 text-sm">{el.nom || '-'}</span>
                                             </div>
                                         </td>
                                         <td className="py-4 px-6">
@@ -186,7 +186,7 @@ export default function NiveauxCriticitePage() {
                         <form onSubmit={handleSubmit} className="p-6">
                             <div className="space-y-5">
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Nom du niveau</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Nom du niveau</label>
                                     <input
                                         type="text"
                                         required
@@ -197,7 +197,7 @@ export default function NiveauxCriticitePage() {
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Valeur</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Valeur</label>
                                     <input
                                         type="number"
                                         step="0.1"

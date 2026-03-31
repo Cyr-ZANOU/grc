@@ -1,261 +1,334 @@
 "use client";
 
-import { MoreHorizontal, Shield, Activity, AlertCircle, FileCheck, ChevronDown } from "lucide-react";
-import { AreaChart, Area, XAxis, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
-
-const dataTrend = [
-    { name: 'Oct 2019', in: 1200, out: 2800 },
-    { name: 'Nov 2019', in: 1800, out: 3000 },
-    { name: 'Dec 2019', in: 800, out: 4200 },
-    { name: 'Jan 2020', in: 1000, out: 2600 },
-    { name: 'Feb 2020', in: 1400, out: 2800 },
-    { name: 'Mar 2020', in: 900, out: 3600 },
-];
-
-const dataGender = [
-    { name: 'Male', value: 300 },
-    { name: 'Female', value: 700 },
-];
-const COLORS = ['#6b25f3', '#ff8b46'];
-
-const dataAdmitted = [
-    { name: '07 am', uv: 20 },
-    { name: '08 am', uv: 113, point: true },
-    { name: '09 am', uv: 50 },
-    { name: '10 am', uv: 100 },
-    { name: '11 am', uv: 90 },
-    { name: '12 pm', uv: 105 },
-];
-
-const dataCardio = [
-    { name: '14', pv: 2400 },
-    { name: '15', pv: 1398 },
-    { name: '16', pv: 9800 },
-    { name: '17', pv: 3908 },
-    { name: '18', pv: 4800, point: true },
-    { name: '19', pv: 3800 },
-];
-
-const CustomPointAdmitted = (props: any) => {
-    const { cx, cy, payload } = props;
-    if (!payload.point) return null;
-    return (
-        <g>
-            <circle cx={cx} cy={cy} r={4} fill="#ff8b46" stroke="#fff" strokeWidth={2} />
-            <rect x={cx - 15} y={cy - 25} width={30} height={16} rx={4} fill="#1c1c1c" />
-            <text x={cx} y={cy - 14} fill="#fff" textAnchor="middle" fontSize={10} fontWeight="bold">{payload.uv}</text>
-        </g>
-    );
-};
-
-const CustomPointCardio = (props: any) => {
-    const { cx, cy, payload } = props;
-    if (!payload.point) return null;
-    return (
-        <g>
-            <circle cx={cx} cy={cy} r={4} fill="#fff" stroke="#6b25f3" strokeWidth={2} />
-            <text x={cx} y={cy - 12} fill="#fff" textAnchor="middle" fontSize={11} fontWeight="bold">{payload.pv}</text>
-        </g>
-    );
-};
+import { useState, useEffect } from "react";
+import {
+    Shield, Activity, FileCheck, AlertCircle, BarChart3, TrendingUp,
+    ClipboardCheck, Wrench, Target, CheckCircle2, Clock, AlertTriangle,
+    Building2
+} from "lucide-react";
 
 export default function DashboardPage() {
+    const [loading, setLoading] = useState(true);
+    const [stats, setStats] = useState({
+        totalActifs: 0,
+        totalOrganisations: 0,
+        campagnesActives: 0,
+        totalUtilisateurs: 0,
+        // Criticité
+        actifsCritiques: 0,
+        actifsEleve: 0,
+        actifsSignificatif: 0,
+        actifsModere: 0,
+        actifsFaible: 0,
+        actifsNonEvaluesCrit: 0,
+        // Conformité
+        actifsConformeAvance: 0,
+        actifsConforme: 0,
+        actifsPartielConf: 0,
+        actifsNonConforme: 0,
+        actifsNonEvaluesConf: 0,
+        tauxConformiteMoyen: 0,
+        // Mise en conformité
+        plansEnCours: 0,
+        plansTermines: 0,
+        etapesAValider: 0,
+    });
+
+    useEffect(() => {
+        const fetchStats = async () => {
+            const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1002";
+            try {
+                const [actifsRes, orgsRes, campRes, usersRes, evalCritRes, evalConfRes, miseConfRes] = await Promise.all([
+                    fetch(`${apiUrl}/actif-informationnel`),
+                    fetch(`${apiUrl}/organisation`),
+                    fetch(`${apiUrl}/campagne-evaluation`),
+                    fetch(`${apiUrl}/utilisateur`),
+                    fetch(`${apiUrl}/evaluation-criticite`),
+                    fetch(`${apiUrl}/evaluation-conformite`),
+                    fetch(`${apiUrl}/mise-en-conformite`),
+                ]);
+
+                const actifs = actifsRes.ok ? await actifsRes.json() : [];
+                const orgs = orgsRes.ok ? await orgsRes.json() : [];
+                const camps = campRes.ok ? await campRes.json() : [];
+                const users = usersRes.ok ? await usersRes.json() : [];
+                const evalsCrit = evalCritRes.ok ? await evalCritRes.json() : [];
+                const evalsConf = evalConfRes.ok ? await evalConfRes.json() : [];
+                const misesConf = miseConfRes.ok ? await miseConfRes.json() : [];
+
+                const campagnesActives = camps.filter((c: any) => c.statut === 'EN_COURS').length;
+
+                // Criticité : dernière évaluation validée par actif
+                const critByActif = new Map<string, any>();
+                for (const e of evalsCrit) {
+                    if (e.statut === 'VALIDEE' && e.niveauRisque) {
+                        critByActif.set(e.actifId, e);
+                    }
+                }
+                const actifIds = actifs.map((a: any) => a.id);
+
+                let critiques = 0, eleve = 0, significatif = 0, modere = 0, faible = 0;
+                for (const e of critByActif.values()) {
+                    switch (e.niveauRisque) {
+                        case 'Critique': critiques++; break;
+                        case 'Élevé': eleve++; break;
+                        case 'Significatif': significatif++; break;
+                        case 'Modéré': modere++; break;
+                        case 'Faible': faible++; break;
+                    }
+                }
+
+                // Conformité : dernière évaluation validée par actif
+                const confByActif = new Map<string, any>();
+                for (const e of evalsConf) {
+                    if (e.statut === 'VALIDEE' && e.niveauConformite) {
+                        confByActif.set(e.actifId, e);
+                    }
+                }
+
+                let confAvance = 0, conforme = 0, partiel = 0, nonConf = 0;
+                let totalTaux = 0, countTaux = 0;
+                for (const e of confByActif.values()) {
+                    switch (e.niveauConformite) {
+                        case 'Conforme Avancé': confAvance++; break;
+                        case 'Conforme': conforme++; break;
+                        case 'Partiellement Conforme': partiel++; break;
+                        case 'Non Conforme': nonConf++; break;
+                    }
+                    if (e.tauxConformite != null) { totalTaux += e.tauxConformite; countTaux++; }
+                }
+
+                // Mise en conformité
+                let plansEnCours = 0, plansTermines = 0, etapesAValider = 0;
+                for (const m of misesConf) {
+                    if (m.statut === 'TERMINEE') plansTermines++;
+                    else plansEnCours++;
+                    if (m.etapes) {
+                        etapesAValider += m.etapes.filter((e: any) => e.statut === 'A_VALIDER').length;
+                    }
+                }
+
+                setStats({
+                    totalActifs: actifs.length,
+                    totalOrganisations: orgs.length,
+                    campagnesActives,
+                    totalUtilisateurs: users.length,
+                    actifsCritiques: critiques,
+                    actifsEleve: eleve,
+                    actifsSignificatif: significatif,
+                    actifsModere: modere,
+                    actifsFaible: faible,
+                    actifsNonEvaluesCrit: actifIds.length - critByActif.size,
+                    actifsConformeAvance: confAvance,
+                    actifsConforme: conforme,
+                    actifsPartielConf: partiel,
+                    actifsNonConforme: nonConf,
+                    actifsNonEvaluesConf: actifIds.length - confByActif.size,
+                    tauxConformiteMoyen: countTaux > 0 ? Math.round(totalTaux / countTaux) : 0,
+                    plansEnCours,
+                    plansTermines,
+                    etapesAValider,
+                });
+            } catch (error) {
+                console.error("Erreur chargement dashboard:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchStats();
+    }, []);
+
+    if (loading) return <div className="p-8 text-center text-slate-400 font-medium animate-pulse">Chargement du tableau de bord...</div>;
+
+    const totalEvaluesCrit = stats.actifsCritiques + stats.actifsEleve + stats.actifsSignificatif + stats.actifsModere + stats.actifsFaible;
+    const totalEvaluesConf = stats.actifsConformeAvance + stats.actifsConforme + stats.actifsPartielConf + stats.actifsNonConforme;
+
+    const critDistribution = [
+        { label: 'Critique', count: stats.actifsCritiques, color: 'bg-red-500', text: 'text-red-600' },
+        { label: 'Élevé', count: stats.actifsEleve, color: 'bg-orange-500', text: 'text-orange-600' },
+        { label: 'Significatif', count: stats.actifsSignificatif, color: 'bg-amber-500', text: 'text-amber-600' },
+        { label: 'Modéré', count: stats.actifsModere, color: 'bg-blue-500', text: 'text-blue-600' },
+        { label: 'Faible', count: stats.actifsFaible, color: 'bg-emerald-500', text: 'text-emerald-600' },
+    ];
+
+    const confDistribution = [
+        { label: 'Conforme Avancé', count: stats.actifsConformeAvance, color: 'bg-emerald-500', text: 'text-emerald-600' },
+        { label: 'Conforme', count: stats.actifsConforme, color: 'bg-blue-500', text: 'text-blue-600' },
+        { label: 'Partiel. Conforme', count: stats.actifsPartielConf, color: 'bg-amber-500', text: 'text-amber-600' },
+        { label: 'Non Conforme', count: stats.actifsNonConforme, color: 'bg-red-500', text: 'text-red-600' },
+    ];
+
     return (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 pb-12 animate-in fade-in slide-in-from-bottom-2 duration-500">
-
-            {/* 4 Top Cards */}
-            <div className="bg-white rounded-[1.25rem] p-7 shadow-[0_4px_16px_rgba(0,0,0,0.02)] flex items-center relative min-h-[120px]">
-                <div className="absolute top-5 right-5 text-slate-300 cursor-pointer hover:text-slate-500"><MoreHorizontal size={20} /></div>
-                <div className="w-16 h-16 rounded-full bg-[#f6edff] flex items-center justify-center mr-5 shrink-0">
-                    <Shield className="text-[#6b25f3]" size={24} />
-                </div>
-                <div>
-                    <h2 className="text-[1.7rem] leading-none font-extrabold text-slate-800 tracking-tight">3,256</h2>
-                    <p className="text-[13px] font-semibold text-slate-400 mt-1">Actifs concernés</p>
-                </div>
-            </div>
-
-            <div className="bg-white rounded-[1.25rem] p-7 shadow-[0_4px_16px_rgba(0,0,0,0.02)] flex items-center relative min-h-[120px]">
-                <div className="absolute top-5 right-5 text-slate-300 cursor-pointer hover:text-slate-500"><MoreHorizontal size={20} /></div>
-                <div className="w-16 h-16 rounded-full bg-[#eaf4ff] flex items-center justify-center mr-5 shrink-0">
-                    <Activity className="text-[#2b8aef]" size={24} />
-                </div>
-                <div>
-                    <h2 className="text-[1.7rem] leading-none font-extrabold text-slate-800 tracking-tight">394</h2>
-                    <p className="text-[13px] font-semibold text-slate-400 mt-1">Risques identifiés</p>
-                </div>
-            </div>
-
-            <div className="bg-white rounded-[1.25rem] p-7 shadow-[0_4px_16px_rgba(0,0,0,0.02)] flex items-center relative min-h-[120px]">
-                <div className="absolute top-5 right-5 text-slate-300 cursor-pointer hover:text-slate-500"><MoreHorizontal size={20} /></div>
-                <div className="w-16 h-16 rounded-full bg-[#fff0ea] flex items-center justify-center mr-5 shrink-0">
-                    <FileCheck className="text-[#ff8b46]" size={24} />
-                </div>
-                <div>
-                    <h2 className="text-[1.7rem] leading-none font-extrabold text-slate-800 tracking-tight">92 %</h2>
-                    <p className="text-[13px] font-semibold text-slate-400 mt-1">Score Conformité</p>
-                </div>
-            </div>
-
-            <div className="bg-white rounded-[1.25rem] p-7 shadow-[0_4px_16px_rgba(0,0,0,0.02)] flex items-center relative min-h-[120px]">
-                <div className="absolute top-5 right-5 text-slate-300 cursor-pointer hover:text-slate-500"><MoreHorizontal size={20} /></div>
-                <div className="w-16 h-16 rounded-full bg-[#ffeef2] flex items-center justify-center mr-5 shrink-0">
-                    <AlertCircle className="text-[#f75e7a]" size={24} />
-                </div>
-                <div>
-                    <h2 className="text-[1.7rem] leading-none font-extrabold text-slate-800 tracking-tight">38</h2>
-                    <p className="text-[13px] font-semibold text-slate-400 mt-1">Campagnes actives</p>
-                </div>
-            </div>
-
-            {/* Main Charts Row */}
-            <div className="md:col-span-3 bg-white rounded-[1.25rem] pt-8 px-8 pb-4 shadow-[0_4px_16px_rgba(0,0,0,0.02)]">
-                <div className="flex justify-between items-center mb-10">
-                    <h3 className="font-ex font-bold text-lg text-slate-800 tracking-tight">Risques vs. Conformité Trend</h3>
-                    <div className="flex items-center text-[13px] font-medium text-slate-400">
-                        Show <span className="text-slate-700 font-bold mx-1">by months</span> <ChevronDown size={14} className="ml-0.5 cursor-pointer" />
-                    </div>
-                </div>
-                <div className="flex ml-0">
-                    <div className="h-[260px] flex-[1.2]">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={dataTrend} margin={{ top: 0, right: 30, left: -20, bottom: 0 }} barSize={10} barGap={6}>
-                                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#a0aab8', fontSize: 12, fontWeight: 600 }} dy={15} />
-                                <Tooltip cursor={{ fill: '#f8f9fa' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
-                                <Bar dataKey="in" fill="#3ee0c0" radius={[4, 4, 0, 0]} />
-                                <Bar dataKey="out" fill="#6b25f3" radius={[4, 4, 0, 0]} />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    </div>
-                    <div className="w-64 ml-8 flex flex-col items-center justify-center relative translate-y-[-10px]">
-                        <div className="relative w-40 h-40">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <PieChart>
-                                    <Pie data={[{ value: 28 }, { value: 72 }]} innerRadius={55} outerRadius={70} dataKey="value" stroke="none" startAngle={90} endAngle={-270}>
-                                        <Cell fill="#3ee0c0" />
-                                        <Cell fill="#6b25f3" />
-                                    </Pie>
-                                </PieChart>
-                            </ResponsiveContainer>
-                            <div className="absolute inset-0 flex items-center justify-center">
-                                <Shield size={22} className="text-slate-300" />
+        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-10">
+            {/* KPI Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {[
+                    { label: "Actifs informationnels", value: stats.totalActifs, icon: Shield, color: "text-[#6b25f3]", bg: "bg-[#f6edff]" },
+                    { label: "Organisations", value: stats.totalOrganisations, icon: Building2, color: "text-blue-600", bg: "bg-blue-50" },
+                    { label: "Taux de conformité moyen", value: `${stats.tauxConformiteMoyen}%`, icon: FileCheck, color: "text-emerald-600", bg: "bg-emerald-50" },
+                    { label: "Campagnes actives", value: stats.campagnesActives, icon: Activity, color: "text-amber-600", bg: "bg-amber-50" },
+                ].map((card, idx) => (
+                    <div key={idx} className="bg-white rounded-[1.5rem] p-6 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                        <div className="flex items-center justify-between mb-4">
+                            <div className={`p-3 rounded-2xl ${card.bg} ${card.color}`}>
+                                <card.icon size={22} />
                             </div>
-                            <div className="absolute -top-1 -left-1 bg-[#1c1c1c] text-white text-xs font-bold px-3 py-1.5 rounded-lg w-fit shadow-md">28%</div>
                         </div>
-                        <div className="flex gap-6 text-[13px] font-bold mt-10">
-                            <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-[#6b25f3]" /> Risques</div>
-                            <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-[#3ee0c0]" /> Conformité</div>
+                        <p className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">{card.label}</p>
+                        <h4 className="text-2xl font-black text-slate-900 tracking-tight">{card.value}</h4>
+                    </div>
+                ))}
+            </div>
+
+            {/* Criticité + Conformité côte à côte */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* Distribution Criticité */}
+                <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-slate-100">
+                    <div className="flex items-center gap-3 mb-6">
+                        <div className="p-2.5 bg-amber-50 rounded-xl">
+                            <AlertTriangle className="text-amber-600" size={20} />
+                        </div>
+                        <div>
+                            <h4 className="text-base font-black text-slate-900 tracking-tight">Criticité des actifs</h4>
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{totalEvaluesCrit} évalué(s) · {stats.actifsNonEvaluesCrit} non évalué(s)</p>
+                        </div>
+                    </div>
+
+                    {/* Barre de distribution */}
+                    {totalEvaluesCrit > 0 && (
+                        <div className="flex w-full h-3 rounded-full overflow-hidden mb-6">
+                            {critDistribution.filter(d => d.count > 0).map((d, i) => (
+                                <div key={i} className={`${d.color} transition-all`} style={{ width: `${(d.count / totalEvaluesCrit) * 100}%` }}></div>
+                            ))}
+                        </div>
+                    )}
+
+                    <div className="space-y-3">
+                        {critDistribution.map((d, i) => (
+                            <div key={i} className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <div className={`w-3 h-3 rounded-full ${d.color}`}></div>
+                                    <span className="text-sm font-bold text-slate-600">{d.label}</span>
+                                </div>
+                                <span className={`text-sm font-black ${d.text}`}>{d.count}</span>
+                            </div>
+                        ))}
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-50">
+                            <div className="flex items-center gap-3">
+                                <div className="w-3 h-3 rounded-full bg-slate-200"></div>
+                                <span className="text-sm font-bold text-slate-400">Non évalué</span>
+                            </div>
+                            <span className="text-sm font-black text-slate-400">{stats.actifsNonEvaluesCrit}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Distribution Conformité */}
+                <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-slate-100">
+                    <div className="flex items-center gap-3 mb-6">
+                        <div className="p-2.5 bg-emerald-50 rounded-xl">
+                            <ClipboardCheck className="text-emerald-600" size={20} />
+                        </div>
+                        <div>
+                            <h4 className="text-base font-black text-slate-900 tracking-tight">Conformité des actifs</h4>
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{totalEvaluesConf} évalué(s) · {stats.actifsNonEvaluesConf} non évalué(s)</p>
+                        </div>
+                    </div>
+
+                    {totalEvaluesConf > 0 && (
+                        <div className="flex w-full h-3 rounded-full overflow-hidden mb-6">
+                            {confDistribution.filter(d => d.count > 0).map((d, i) => (
+                                <div key={i} className={`${d.color} transition-all`} style={{ width: `${(d.count / totalEvaluesConf) * 100}%` }}></div>
+                            ))}
+                        </div>
+                    )}
+
+                    <div className="space-y-3">
+                        {confDistribution.map((d, i) => (
+                            <div key={i} className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <div className={`w-3 h-3 rounded-full ${d.color}`}></div>
+                                    <span className="text-sm font-bold text-slate-600">{d.label}</span>
+                                </div>
+                                <span className={`text-sm font-black ${d.text}`}>{d.count}</span>
+                            </div>
+                        ))}
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-50">
+                            <div className="flex items-center gap-3">
+                                <div className="w-3 h-3 rounded-full bg-slate-200"></div>
+                                <span className="text-sm font-bold text-slate-400">Non évalué</span>
+                            </div>
+                            <span className="text-sm font-black text-slate-400">{stats.actifsNonEvaluesConf}</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div className="md:col-span-1 bg-white rounded-[1.25rem] p-7 shadow-[0_4px_16px_rgba(0,0,0,0.02)] flex flex-col items-center min-h-[380px]">
-                <h3 className="font-bold text-[17px] text-slate-800 w-full text-left mb-4 tracking-tight">Risques par Gravité</h3>
-                <div className="relative w-44 h-44 mt-6">
-                    <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                            <Pie data={dataGender} innerRadius={60} outerRadius={70} dataKey="value" stroke="none" startAngle={90} endAngle={-270}>
-                                {dataGender.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
-                            </Pie>
-                        </PieChart>
-                    </ResponsiveContainer>
-                </div>
-                <div className="flex gap-6 mt-12 w-full justify-center text-[13px] font-bold text-slate-600">
-                    <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-[#ff8b46]" /> Majeur</div>
-                    <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-[#6b25f3]" /> Critique</div>
-                </div>
-            </div>
-
-            {/* Bottom Row */}
-            <div className="md:col-span-2 bg-white rounded-[1.25rem] p-7 shadow-[0_4px_16px_rgba(0,0,0,0.02)]">
-                <div className="flex justify-between items-center mb-6">
-                    <h3 className="font-bold text-[17px] text-slate-800 tracking-tight">Nouvelles détections</h3>
-                    <div className="flex items-center text-[13px] font-medium text-slate-700 font-bold">
-                        <span className="mx-1">Today</span> <ChevronDown size={14} className="ml-1 cursor-pointer text-slate-400" />
-                    </div>
-                </div>
-                <div className="h-44 mt-8">
-                    <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={dataAdmitted} margin={{ top: 10, right: 0, left: -35, bottom: 0 }}>
-                            <defs>
-                                <linearGradient id="colorUv" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#ff8b46" stopOpacity={0.08} />
-                                    <stop offset="95%" stopColor="#ff8b46" stopOpacity={0} />
-                                </linearGradient>
-                            </defs>
-                            <XAxis dataKey="name" axisLine={{ stroke: '#f1f5f9' }} tickLine={false} tick={{ fill: '#a0aab8', fontSize: 11, fontWeight: 600 }} dy={10} />
-                            <Area type="monotone" dataKey="uv" stroke="#ff8b46" strokeWidth={2.5} fillOpacity={1} fill="url(#colorUv)" dot={<CustomPointAdmitted />} activeDot={{ r: 0 }} />
-                        </AreaChart>
-                    </ResponsiveContainer>
-                </div>
-            </div>
-
-            <div className="md:col-span-1 bg-white rounded-[1.25rem] p-7 shadow-[0_4px_16px_rgba(0,0,0,0.02)] overflow-hidden">
-                <div className="flex justify-between items-center mb-6">
-                    <h3 className="font-bold text-[17px] text-slate-800 tracking-tight">Vulnérabilités Par Type</h3>
-                    <ChevronDown size={16} className="text-slate-400 cursor-pointer" />
-                </div>
-
-                <div className="flex justify-between text-[11px] font-bold text-slate-400 border-b border-slate-100 pb-3 mb-6 tracking-wide">
-                    <span className="flex items-center gap-2"><div className="w-5" /> DIVISION</span>
-                    <span>PT.</span>
-                </div>
-
-                <div className="space-y-6">
-                    <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-4">
-                            <div className="text-slate-400"><Shield size={16} /></div>
-                            <span className="font-bold text-[13px] text-slate-600">Infrastructure</span>
+            {/* Mise en conformité + Infos plateforme */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Mise en conformité */}
+                <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-slate-100">
+                    <div className="flex items-center gap-3 mb-6">
+                        <div className="p-2.5 bg-rose-50 rounded-xl">
+                            <Wrench className="text-rose-600" size={20} />
                         </div>
-                        <span className="font-extrabold text-[13px] text-slate-800">247</span>
+                        <h4 className="text-base font-black text-slate-900 tracking-tight">Mise en Conformité</h4>
                     </div>
-
-                    <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-4">
-                            <div className="text-slate-400"><Activity size={16} /></div>
-                            <span className="font-bold text-[13px] text-slate-600">Applicatif</span>
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50/50">
+                            <div className="flex items-center gap-3">
+                                <Clock size={18} className="text-amber-500" />
+                                <span className="text-sm font-bold text-slate-600">Plans en cours</span>
+                            </div>
+                            <span className="text-xl font-black text-amber-600">{stats.plansEnCours}</span>
                         </div>
-                        <span className="font-extrabold text-[13px] text-slate-800">164</span>
+                        <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50/50">
+                            <div className="flex items-center gap-3">
+                                <CheckCircle2 size={18} className="text-emerald-500" />
+                                <span className="text-sm font-bold text-slate-600">Plans terminés</span>
+                            </div>
+                            <span className="text-xl font-black text-emerald-600">{stats.plansTermines}</span>
+                        </div>
+                        <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50/50">
+                            <div className="flex items-center gap-3">
+                                <AlertCircle size={18} className="text-rose-500" />
+                                <span className="text-sm font-bold text-slate-600">Étapes en attente de validation</span>
+                            </div>
+                            <span className="text-xl font-black text-rose-600">{stats.etapesAValider}</span>
+                        </div>
                     </div>
+                </div>
 
-                    <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-4">
-                            <div className="text-slate-400"><FileCheck size={16} /></div>
-                            <span className="font-bold text-[13px] text-slate-600">Réseau</span>
+                {/* Vue d'ensemble plateforme */}
+                <div className="lg:col-span-2 bg-white rounded-[2rem] p-8 shadow-sm border border-slate-100">
+                    <div className="flex items-center gap-3 mb-6">
+                        <div className="p-2.5 bg-indigo-50 rounded-xl">
+                            <BarChart3 className="text-indigo-600" size={20} />
                         </div>
-                        <span className="font-extrabold text-[13px] text-slate-800">86</span>
+                        <h4 className="text-base font-black text-slate-900 tracking-tight">Vue d'ensemble</h4>
+                    </div>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        {[
+                            { label: "Actifs", value: stats.totalActifs, icon: Shield, color: "text-[#6b25f3]", bg: "bg-[#f8f5ff]" },
+                            { label: "Utilisateurs", value: stats.totalUtilisateurs, icon: Target, color: "text-blue-600", bg: "bg-blue-50" },
+                            { label: "Organisations", value: stats.totalOrganisations, icon: Building2, color: "text-emerald-600", bg: "bg-emerald-50" },
+                            { label: "Campagnes", value: stats.campagnesActives, icon: Activity, color: "text-amber-600", bg: "bg-amber-50" },
+                            { label: "Éval. criticité", value: totalEvaluesCrit, icon: AlertTriangle, color: "text-orange-600", bg: "bg-orange-50" },
+                            { label: "Éval. conformité", value: totalEvaluesConf, icon: ClipboardCheck, color: "text-teal-600", bg: "bg-teal-50" },
+                            { label: "Non évalués (crit.)", value: stats.actifsNonEvaluesCrit, icon: Clock, color: "text-slate-500", bg: "bg-slate-50" },
+                            { label: "Non évalués (conf.)", value: stats.actifsNonEvaluesConf, icon: Clock, color: "text-slate-500", bg: "bg-slate-50" },
+                        ].map((item, idx) => (
+                            <div key={idx} className="p-4 rounded-2xl bg-slate-50/50 hover:bg-slate-100/50 transition-all">
+                                <div className={`w-9 h-9 rounded-xl ${item.bg} ${item.color} flex items-center justify-center mb-3`}>
+                                    <item.icon size={18} />
+                                </div>
+                                <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">{item.label}</p>
+                                <span className={`text-xl font-black ${item.color}`}>{item.value}</span>
+                            </div>
+                        ))}
                     </div>
                 </div>
             </div>
-
-            <div className="md:col-span-1 rounded-[1.25rem] p-7 shadow-[0_4px_16px_rgba(0,0,0,0.02)] overflow-hidden relative bg-gradient-to-br from-[#6b25f3] to-[#5118cd] text-white">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-[40px] translate-x-10 -translate-y-10" />
-
-                <div className="relative z-10">
-                    <h3 className="text-3xl font-extrabold tracking-tight">3,240</h3>
-                    <p className="text-[13px] font-medium text-white/80 mt-1.5 mb-8">Évaluations ce mois-ci</p>
-                </div>
-
-                <div className="h-[120px] absolute bottom-2 left-0 right-0">
-                    <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={dataCardio}>
-                            <XAxis dataKey="name" hide />
-                            <Area type="monotone" dataKey="pv" stroke="rgba(255,255,255,0.8)" strokeWidth={1.5} fill="none" dot={<CustomPointCardio />} />
-                        </AreaChart>
-                    </ResponsiveContainer>
-                </div>
-                {/* Fake X-axis labels to match mockup style */}
-                <div className="absolute bottom-6 left-6 right-6 flex justify-between text-[10px] font-semibold text-white/70">
-                    <span>14</span>
-                    <span>15</span>
-                    <span>16</span>
-                    <span>17</span>
-                    <span className="text-white font-bold">18</span>
-                    <span>19</span>
-                </div>
-            </div>
-
         </div>
     );
 }

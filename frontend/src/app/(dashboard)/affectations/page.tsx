@@ -168,11 +168,11 @@ export default function AffectationsPage() {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-white border-b border-slate-100">
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Utilisateur</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Rôle Associé</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Sur l'Actif</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Période</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Utilisateur</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Rôle Associé</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Sur l'Actif</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Période</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -189,7 +189,7 @@ export default function AffectationsPage() {
                                                     <User size={14} className="text-slate-500" />
                                                 </div>
                                                 <div>
-                                                    <div className="font-bold text-slate-800 text-[14px]">{aff.utilisateur?.nom || ''}</div>
+                                                    <div className="font-bold text-slate-800 text-sm">{aff.utilisateur?.nom || ''}</div>
                                                     <div className="text-xs text-slate-400 font-medium">{aff.utilisateur?.email || ''}</div>
                                                 </div>
                                             </div>
@@ -209,12 +209,12 @@ export default function AffectationsPage() {
                                         <td className="py-4 px-6">
                                             <div className="flex flex-col gap-0.5">
                                                 {aff.dateDebut && (
-                                                    <span className="text-[13px] font-semibold text-slate-600">
+                                                    <span className="text-sm font-semibold text-slate-600">
                                                         <span className="text-slate-400">Du:</span> {new Date(aff.dateDebut).toLocaleDateString('fr-FR')}
                                                     </span>
                                                 )}
                                                 {aff.dateFin && (
-                                                    <span className="text-[13px] font-semibold text-slate-600">
+                                                    <span className="text-sm font-semibold text-slate-600">
                                                         <span className="text-slate-400">Au:</span> {new Date(aff.dateFin).toLocaleDateString('fr-FR')}
                                                     </span>
                                                 )}
@@ -252,7 +252,7 @@ export default function AffectationsPage() {
                             <div className="space-y-6">
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">1. Choisir l'utilisateur</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">1. Choisir l'utilisateur</label>
                                     <select
                                         required
                                         value={formData.utilisateurId}
@@ -268,11 +268,11 @@ export default function AffectationsPage() {
 
                                 <div className="space-y-3 mt-4">
                                     <div className="flex justify-between items-center ml-1">
-                                        <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider">2. Affectations (Actif & Rôle)</label>
+                                        <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider">2. Affectations (Actif & Rôle)</label>
                                     </div>
 
                                     {!formData.utilisateurId && (
-                                        <p className="text-[11px] text-amber-600 px-1 font-medium italic mt-1 mb-2">Sélectionnez d'abord un utilisateur.</p>
+                                        <p className="text-xs text-amber-600 px-1 font-medium italic mt-1 mb-2">Sélectionnez d'abord un utilisateur.</p>
                                     )}
 
                                     <div className="space-y-3">
@@ -319,7 +319,7 @@ export default function AffectationsPage() {
                                                                 </optgroup>
                                                             ))}
                                                         </select>
-                                                        {isAlreadyAssigned && <p className="text-[10px] font-bold text-amber-600 px-1 mt-0.5 uppercase">Déjà affecté à cet utilisateur</p>}
+                                                        {isAlreadyAssigned && <p className="text-xs font-bold text-amber-600 px-1 mt-0.5 uppercase">Déjà affecté à cet utilisateur</p>}
                                                     </div>
 
                                                     <div className="w-1/3 min-w-[140px]">
@@ -370,7 +370,7 @@ export default function AffectationsPage() {
 
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="space-y-1.5">
-                                        <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Validité Du</label>
+                                        <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Validité Du</label>
                                         <input
                                             type="date"
                                             value={formData.dateDebut}
@@ -379,7 +379,7 @@ export default function AffectationsPage() {
                                         />
                                     </div>
                                     <div className="space-y-1.5">
-                                        <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Au</label>
+                                        <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Au</label>
                                         <input
                                             type="date"
                                             value={formData.dateFin}

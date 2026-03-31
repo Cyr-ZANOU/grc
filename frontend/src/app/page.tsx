@@ -68,7 +68,7 @@ export default function LoginPage() {
               </h1>
             </div>
             <p className="text-[13px] font-bold text-slate-400">
-              Gouvernance, Risques et Conformité
+              Gouvernance, Risques et Conformite
             </p>
           </div>
 
@@ -123,7 +123,7 @@ export default function LoginPage() {
                     type="password"
                     value={method === "LDAP" ? motDePasse : ""}
                     onChange={(e) => setMotDePasse(e.target.value)}
-                    placeholder="••••••••"
+                    placeholder="........"
                     className="w-full bg-[#f8f9fa] border border-slate-200 rounded-xl px-4 py-3 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6b25f3]/20 focus:border-[#6b25f3]/50 transition-all font-medium text-sm"
                     required={method === "LDAP"}
                   />
@@ -140,7 +140,7 @@ export default function LoginPage() {
                     type="text"
                     value={method === "PKI" ? identifiant : ""}
                     onChange={(e) => setIdentifiant(e.target.value)}
-                    placeholder="Numéro de Personnel d'Indentification (NPI)"
+                    placeholder="Numero de Personnel d'Indentification (NPI)"
                     className="w-full bg-[#f8f9fa] border border-slate-200 rounded-xl px-4 py-3 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#3ee0c0]/30 focus:border-[#3ee0c0]/70 transition-all font-medium text-sm"
                     required={method === "PKI"}
                   />
@@ -151,7 +151,7 @@ export default function LoginPage() {
                     type="password"
                     value={method === "PKI" ? motDePasse : ""}
                     onChange={(e) => setMotDePasse(e.target.value)}
-                    placeholder="••••••••"
+                    placeholder="........"
                     className="w-full bg-[#f8f9fa] border border-slate-200 rounded-xl px-4 py-3 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#3ee0c0]/30 focus:border-[#3ee0c0]/70 transition-all font-medium text-sm"
                     required={method === "PKI"}
                   />
@@ -165,13 +165,13 @@ export default function LoginPage() {
               disabled={isLoading}
               className="mt-8 w-full bg-[#6b25f3] text-white font-bold py-3.5 rounded-xl shadow-lg shadow-[#6b25f3]/20 hover:bg-[#5b1ce0] hover:-translate-y-0.5 transform transition-all active:scale-95 text-[14.5px] disabled:opacity-50 disabled:pointer-events-none flex justify-center items-center"
             >
-              {isLoading ? "Vérification..." : "Se connecter"}
+              {isLoading ? "Verification..." : "Se connecter"}
             </button>
           </form>
 
           <div className="mt-8 text-center border-t border-slate-100 pt-5">
             <a href="#" className="text-[13px] font-bold text-slate-400 hover:text-[#6b25f3] transition-colors">
-              Problème de connexion ? Contactez le support.
+              Probleme de connexion ? Contactez le support.
             </a>
           </div>
         </div>

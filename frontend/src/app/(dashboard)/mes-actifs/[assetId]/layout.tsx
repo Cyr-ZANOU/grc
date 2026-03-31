@@ -73,51 +73,50 @@ export default function AssetLayout({
     return (
         <div className="flex flex-col h-full animate-in fade-in duration-700">
             {/* Unified Premium Header */}
-            <div className="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden mb-8">
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden mb-6">
                 {/* Header Content */}
-                <div className="px-10 pt-10 pb-6">
+                <div className="px-8 pt-8 pb-4">
                     {/* Breadcrumbs */}
-                    <div className="flex items-center gap-3 text-slate-400 text-xs font-black uppercase tracking-widest mb-6">
-                        <Link href="/mes-actifs" className="hover:text-[#6b25f3] transition-colors">Mes Actifs</Link>
-                        <ChevronRight size={14} className="opacity-50" />
-                        <span className="text-slate-800">{loading ? "..." : (asset?.organisation?.nom || "Organisation inconnue")}</span>
+                    <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold uppercase tracking-wider mb-5">
+                        <Link href="/mes-actifs" className="hover:text-indigo-600 transition-colors">Mes Actifs</Link>
+                        <ChevronRight size={12} className="opacity-40" />
+                        <span className="text-slate-700">{loading ? "..." : (asset?.organisation?.nom || "Organisation")}</span>
                     </div>
 
-                    <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-10">
-                        <div className="flex items-start gap-6">
-                            <div className="w-16 h-16 rounded-[1.5rem] bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#6b25f3] shadow-inner shrink-0">
-                                <ShieldCheck size={32} />
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-5 mb-8">
+                        <div className="flex items-start gap-5">
+                            <div className="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
+                                <ShieldCheck size={26} />
                             </div>
                             <div className="space-y-1">
                                 <div className="flex items-center gap-3">
-                                    <h2 className="text-4xl font-black text-slate-900 tracking-tightest">
-                                        {loading ? <div className="h-10 w-48 bg-slate-100 animate-pulse rounded-lg"></div> : (asset?.nom || "Actif Inconnu")}
+                                    <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+                                        {loading ? <div className="h-8 w-48 bg-slate-100 animate-pulse rounded-lg"></div> : (asset?.nom || "Actif Inconnu")}
                                     </h2>
                                     {!loading && asset?.type && (
-                                        <span className="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[10px] font-black uppercase tracking-widest border border-slate-200">
+                                        <span className="px-2.5 py-0.5 bg-slate-100 text-slate-500 rounded-md text-xs font-semibold border border-slate-200">
                                             {asset.type}
                                         </span>
                                     )}
                                 </div>
-                                <div className="flex items-center gap-4 text-slate-400 font-bold text-sm">
-                                    <div className="flex items-center gap-1.5 hover:text-slate-600 transition-colors">
-                                        <Building2 size={16} className="text-[#6b25f3]/60" />
-                                        <span>{loading ? "Chargement..." : (asset?.organisation?.nom || "Sans organisation")}</span>
+                                <div className="flex items-center gap-3 text-slate-400 text-sm">
+                                    <div className="flex items-center gap-1.5">
+                                        <Building2 size={14} className="text-indigo-400" />
+                                        <span>{loading ? "..." : (asset?.organisation?.nom || "Sans organisation")}</span>
                                     </div>
-                                    <span className="opacity-20">|</span>
-                                    <div className="flex items-center gap-1.5 max-w-md truncate">
-                                        <Info size={16} className="text-slate-300" />
-                                        <span className="text-xs font-medium text-slate-400 italic">
-                                            {loading ? "..." : (asset?.description || "Pas de description")}
-                                        </span>
-                                    </div>
+                                    {!loading && asset?.description && (
+                                        <>
+                                            <span className="opacity-30">|</span>
+                                            <span className="text-xs text-slate-400 truncate max-w-sm">{asset.description}</span>
+                                        </>
+                                    )}
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     {/* Navigation Tabs - Fixed and Stable */}
-                    <div className="flex items-end gap-1 border-b border-slate-50">
+                    <div className="flex items-end gap-0.5 border-b border-slate-100">
                         {tabs.map((tab) => {
                             const isActive = pathname === tab.href;
                             const Icon = tab.icon;
@@ -125,17 +124,14 @@ export default function AssetLayout({
                                 <Link
                                     key={tab.id}
                                     href={tab.href}
-                                    className={`group relative flex items-center gap-3 px-8 py-5 transition-all duration-300 rounded-t-[1.5rem] ${isActive
-                                        ? `bg-slate-50 ${tab.color} text-[15px] font-black`
-                                        : "text-slate-400 hover:text-slate-600 hover:bg-slate-50/50 text-[15px] font-bold"
+                                    className={`group relative flex items-center gap-2.5 px-6 py-3.5 transition-all rounded-t-xl text-sm ${isActive
+                                        ? `${tab.color} font-bold bg-slate-50/80`
+                                        : "text-slate-400 hover:text-slate-600 hover:bg-slate-50/50 font-medium"
                                         }`}
                                 >
-                                    <Icon size={18} className={isActive ? tab.color : "text-slate-300 group-hover:text-slate-500 transition-colors"} />
+                                    <Icon size={16} className={isActive ? tab.color : "text-slate-300 group-hover:text-slate-500 transition-colors"} />
                                     <span>{tab.label}</span>
-
-                                    {/* Active Indicator Bar */}
-                                    <div className={`absolute bottom-0 left-0 right-0 h-1 transition-all duration-500 ${isActive ? `${tab.accent} opacity-100 scale-x-100` : "bg-transparent opacity-0 scale-x-0"
-                                        } rounded-t-full`} />
+                                    <div className={`absolute bottom-0 left-2 right-2 h-0.5 transition-all duration-300 ${isActive ? `${tab.accent} opacity-100` : "opacity-0"} rounded-t-full`} />
                                 </Link>
                             );
                         })}

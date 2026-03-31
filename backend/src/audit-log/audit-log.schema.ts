@@ -9,6 +9,9 @@ export class AuditLog extends Document {
     @Prop({ required: true })
     action: string;
 
+    @Prop({ type: String, default: 'Système' })
+    userName: string;
+
     @Prop({ type: Object })
     before?: any;
 

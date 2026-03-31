@@ -215,8 +215,8 @@ export default function EvaluerCriticitePage({ params }: { params: Promise<{ ass
 
                 <div className="flex items-center gap-3">
                     <div className="flex flex-col items-end mr-2">
-                        {savingStatus && <span className="text-[10px] font-black uppercase tracking-widest text-[#6b25f3] animate-pulse">{savingStatus}</span>}
-                        <span className="text-[11px] font-bold text-slate-400">
+                        {savingStatus && <span className="text-xs font-black uppercase tracking-widest text-[#6b25f3] animate-pulse">{savingStatus}</span>}
+                        <span className="text-xs font-bold text-slate-400">
                             {Object.keys(selectedNiveaux).length} / {qualifications.length} complété
                         </span>
                     </div>
@@ -255,7 +255,7 @@ export default function EvaluerCriticitePage({ params }: { params: Promise<{ ass
                 <div className="bg-white p-6 rounded-[1.5rem] border border-slate-100 shadow-sm flex flex-col gap-4">
                     <div className="flex justify-between items-end">
                         <div className="flex flex-col gap-1">
-                            <span className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-400">Progression de la criticité</span>
+                            <span className="text-xs font-black uppercase tracking-[0.15em] text-slate-400">Progression de la criticité</span>
                             <div className="flex items-center gap-3">
                                 <span className="text-3xl font-black text-slate-900 tracking-tighter">
                                     {Math.round((Object.keys(selectedNiveaux).length / (qualifications.length || 1)) * 100)}%
@@ -297,7 +297,7 @@ export default function EvaluerCriticitePage({ params }: { params: Promise<{ ass
                         <div key={critName} className="bg-white rounded-[1.25rem] shadow-[0_4px_16px_rgba(0,0,0,0.02)] border border-slate-100/50 overflow-hidden mb-8">
                             <div className="p-6 border-b border-slate-100 flex items-center gap-3">
                                 <div className={`w-4 h-4 rounded-full ${colors.dot}`}></div>
-                                <h3 className={`text-[17px] font-black uppercase tracking-wide ${colors.text}`}>
+                                <h3 className={`text-lg font-black uppercase tracking-wide ${colors.text}`}>
                                     {critName}
                                 </h3>
                             </div>
@@ -306,11 +306,11 @@ export default function EvaluerCriticitePage({ params }: { params: Promise<{ ass
                                 <table className="w-full text-left border-collapse">
                                     <thead>
                                         <tr className="bg-slate-50/50 border-b border-slate-100">
-                                            <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider">#</th>
-                                            <th className="py-4 px-6 text-[12px] font-extrabold text-slate-800 w-[20%]">Question</th>
-                                            <th className="py-4 px-6 text-[12px] font-extrabold text-slate-800 w-[25%]">Description / Objectif</th>
+                                            <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider">#</th>
+                                            <th className="py-4 px-6 text-xs font-extrabold text-slate-800 w-[20%]">Question</th>
+                                            <th className="py-4 px-6 text-xs font-extrabold text-slate-800 w-[25%]">Description / Objectif</th>
                                             {niveaux.map((niv) => (
-                                                <th key={niv.id} className="py-4 px-4 text-[12px] font-extrabold text-slate-800 whitespace-nowrap text-center">
+                                                <th key={niv.id} className="py-4 px-4 text-xs font-extrabold text-slate-800 whitespace-nowrap text-center">
                                                     {niv.nom}
                                                 </th>
                                             ))}
@@ -325,10 +325,10 @@ export default function EvaluerCriticitePage({ params }: { params: Promise<{ ass
                                                     <td className="py-4 px-6 text-sm font-medium text-slate-400">
                                                         {rowNumber}
                                                     </td>
-                                                    <td className="py-4 px-6 text-[13.5px] font-medium text-slate-700 leading-snug">
+                                                    <td className="py-4 px-6 text-sm font-medium text-slate-700 leading-snug">
                                                         {q.question}
                                                     </td>
-                                                    <td className="py-4 px-6 text-[13px] text-slate-500 leading-snug">
+                                                    <td className="py-4 px-6 text-sm text-slate-500 leading-snug">
                                                         {q.description || "-"}
                                                     </td>
                                                     {niveaux.map((niv) => {
@@ -343,7 +343,7 @@ export default function EvaluerCriticitePage({ params }: { params: Promise<{ ass
                                                                 onClick={() => { if (!isReadOnly) handleSelectCell(q.id, niv.id) }}
                                                             >
                                                                 <div className="min-h-[60px] flex flex-col items-center justify-center p-2 rounded-xl text-center">
-                                                                    <span className={`text-[13px] font-medium leading-relaxed mb-2 ${isSelected ? 'text-indigo-900' : 'text-slate-600'}`}>
+                                                                    <span className={`text-sm font-medium leading-relaxed mb-2 ${isSelected ? 'text-indigo-900' : 'text-slate-600'}`}>
                                                                         {cellContent?.description || "-"}
                                                                     </span>
 

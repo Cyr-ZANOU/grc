@@ -128,9 +128,9 @@ export default function ConformitesPage() {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-white border-b border-slate-100">
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Nom</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Code</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Nom</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Code</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -146,7 +146,7 @@ export default function ConformitesPage() {
                                                 <div className="w-9 h-9 rounded-xl bg-[#eaf4ff] flex items-center justify-center text-[#6b25f3] shrink-0">
                                                     <ClipboardCheck size={16} />
                                                 </div>
-                                                <span className="font-bold text-slate-800 text-[14.5px]">{el.name || '-'}</span>
+                                                <span className="font-bold text-slate-800 text-sm">{el.name || '-'}</span>
                                             </div>
                                         </td>
                                         <td className="py-4 px-6">
@@ -181,7 +181,7 @@ export default function ConformitesPage() {
                         <form onSubmit={handleSubmit} className="p-6">
                             <div className="space-y-5">
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Nom</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Nom</label>
                                     <input
                                         type="text"
                                         required
@@ -193,7 +193,7 @@ export default function ConformitesPage() {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Code</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Code</label>
                                     <input
                                         type="text"
                                         value={formData.code}

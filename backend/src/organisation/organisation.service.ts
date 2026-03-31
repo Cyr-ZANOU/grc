@@ -12,11 +12,11 @@ export class OrganisationService {
   ) {}
 
   findAll() {
-    return this.repository.find();
+    return this.repository.find({ relations: ['parent', 'children'] });
   }
 
   findOne(id: string) {
-    return this.repository.findOneBy({ id });
+    return this.repository.findOne({ where: { id }, relations: ['parent', 'children'] });
   }
 
   create(createDto: CreateOrganisationDto) {

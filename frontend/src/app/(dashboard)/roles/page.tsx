@@ -151,9 +151,9 @@ export default function RolesPage() {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-white border-b border-slate-100">
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Nom du rôle</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Permissions</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Nom du rôle</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Permissions</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -169,14 +169,14 @@ export default function RolesPage() {
                                                 <div className="w-10 h-10 rounded-xl bg-[#eaf4ff] flex items-center justify-center text-[#2b8aef] shrink-0">
                                                     <KeyRound size={18} />
                                                 </div>
-                                                <span className="font-bold text-slate-800 text-[14.5px]">{role.nom || '-'}</span>
+                                                <span className="font-bold text-slate-800 text-sm">{role.nom || '-'}</span>
                                             </div>
                                         </td>
                                         <td className="py-4 px-6">
                                             <div className="flex flex-wrap gap-1.5">
                                                 {role.permissions && role.permissions.length > 0 ? (
                                                     role.permissions.slice(0, 3).map(p => (
-                                                        <span key={p.id} className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-600">
+                                                        <span key={p.id} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-600">
                                                             {p.nom}
                                                         </span>
                                                     ))
@@ -184,7 +184,7 @@ export default function RolesPage() {
                                                     <span className="text-slate-400 text-xs italic">Aucune permission</span>
                                                 )}
                                                 {role.permissions && role.permissions.length > 3 && (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-slate-50 text-slate-400 border border-slate-200">
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-slate-50 text-slate-400 border border-slate-200">
                                                         +{role.permissions.length - 3}
                                                     </span>
                                                 )}
@@ -219,7 +219,7 @@ export default function RolesPage() {
                         <div className="p-6 overflow-y-auto overflow-x-hidden flex-1 custom-scrollbar">
                             <form id="roleForm" onSubmit={handleSubmit} className="space-y-6">
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Nom du rôle</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Nom du rôle</label>
                                     <input
                                         type="text"
                                         required
@@ -232,7 +232,7 @@ export default function RolesPage() {
 
                                 <div className="space-y-3">
                                     <div className="flex items-center justify-between ml-1">
-                                        <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider">Permissions accordées</label>
+                                        <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Permissions accordées</label>
                                         <span className="text-xs font-bold text-[#6b25f3] bg-[#f8f5ff] px-2 py-0.5 rounded-full">
                                             {formData.permissionsIds.length} sélectionnée(s)
                                         </span>

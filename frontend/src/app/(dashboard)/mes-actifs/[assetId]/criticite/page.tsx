@@ -23,6 +23,7 @@ export default function AssetCriticitePage({ params }: { params: Promise<{ asset
     const [loading, setLoading] = useState(true);
     const [evaluations, setEvaluations] = useState<any[]>([]);
     const [activeCampaign, setActiveCampaign] = useState<any>(null);
+    const [validatedEval, setValidatedEval] = useState<any>(null);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -41,16 +42,26 @@ export default function AssetCriticitePage({ params }: { params: Promise<{ asset
                 if (res.ok) {
                     const data = await res.json();
                     if (Array.isArray(data)) {
-                        setEvaluations(data.map((item: any) => ({
+                        const mapped = data.map((item: any) => ({
                             id: item.id,
                             campagneId: item.campagneId,
                             date: item.dateEvaluation ? new Date(item.dateEvaluation).toLocaleDateString() : "-",
                             campagne: item.campagne?.nom || (item.ordre ? `Évaluation #${item.ordre}` : "Évaluation"),
-                            score: "À calculer", // Score de risque (toujours à calculer)
+                            score: item.niveauRisque || "À calculer",
+                            scoreGlobal: item.scoreGlobal,
+                            scoreDisponibilite: item.scoreDisponibilite,
+                            scoreIntegrite: item.scoreIntegrite,
+                            scoreConfidentialite: item.scoreConfidentialite,
+                            scoreTracabilite: item.scoreTracabilite,
+                            niveauRisque: item.niveauRisque,
                             progression: item.progression || 0,
                             status: item.statut || "EN_COURS",
                             tendance: "Nouveau"
-                        })));
+                        }));
+                        setEvaluations(mapped);
+                        // Récupérer la dernière évaluation validée
+                        const lastValidated = mapped.find((e: any) => e.status === 'VALIDEE');
+                        if (lastValidated) setValidatedEval(lastValidated);
                     }
                 }
             } catch (error) {
@@ -64,10 +75,27 @@ export default function AssetCriticitePage({ params }: { params: Promise<{ asset
 
     if (loading) return <div className="p-8 text-center text-slate-400 font-medium animate-pulse italic">Analyse de criticité en cours...</div>;
 
+    // Fonction pour déterminer couleur et label à partir d'un score
+    const getScoreStyle = (score: number | null | undefined) => {
+        if (score === null || score === undefined) return { level: "-", color: "text-slate-500", bg: "bg-slate-100" };
+        if (score >= 4.5) return { level: `${score}/5 - Critique`, color: "text-red-600", bg: "bg-red-50" };
+        if (score >= 3.5) return { level: `${score}/5 - Élevé`, color: "text-orange-600", bg: "bg-orange-50" };
+        if (score >= 2.5) return { level: `${score}/5 - Significatif`, color: "text-amber-600", bg: "bg-amber-50" };
+        if (score >= 1.5) return { level: `${score}/5 - Modéré`, color: "text-blue-600", bg: "bg-blue-50" };
+        return { level: `${score}/5 - Faible`, color: "text-emerald-600", bg: "bg-emerald-50" };
+    };
+
+    const dStyle = getScoreStyle(validatedEval?.scoreDisponibilite);
+    const iStyle = getScoreStyle(validatedEval?.scoreIntegrite);
+    const cStyle = getScoreStyle(validatedEval?.scoreConfidentialite);
+    const tStyle = getScoreStyle(validatedEval?.scoreTracabilite);
+    const globalStyle = getScoreStyle(validatedEval?.scoreGlobal);
+
     const dicLevels = [
-        { label: "Disponibilité", level: "-", color: "text-slate-500", bg: "bg-slate-100", icon: Activity },
-        { label: "Intégrité", level: "-", color: "text-slate-500", bg: "bg-slate-100", icon: ShieldAlert },
-        { label: "Confidentialité", level: "-", color: "text-slate-500", bg: "bg-slate-100", icon: Target },
+        { label: "Disponibilité", level: dStyle.level, color: dStyle.color, bg: dStyle.bg, icon: Activity },
+        { label: "Intégrité", level: iStyle.level, color: iStyle.color, bg: iStyle.bg, icon: ShieldAlert },
+        { label: "Confidentialité", level: cStyle.level, color: cStyle.color, bg: cStyle.bg, icon: Target },
+        { label: "Traçabilité", level: tStyle.level, color: tStyle.color, bg: tStyle.bg, icon: ShieldCheck },
     ];
 
     return (
@@ -97,8 +125,28 @@ export default function AssetCriticitePage({ params }: { params: Promise<{ asset
                 })()}
             </div>
 
-            {/* DIC Matrix Indicators */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Score Global */}
+            {validatedEval && (
+                <div className={`p-6 rounded-[2rem] border ${globalStyle.bg} border-slate-100 flex items-center justify-between`}>
+                    <div className="flex items-center gap-4">
+                        <div className={`w-14 h-14 rounded-2xl ${globalStyle.bg} ${globalStyle.color} shadow-sm border border-white flex items-center justify-center`}>
+                            <BarChart3 size={28} />
+                        </div>
+                        <div>
+                            <h5 className="text-slate-400 font-extrabold text-xs uppercase tracking-widest mb-1">Score Global de Criticité</h5>
+                            <span className={`text-3xl font-black tracking-tighter ${globalStyle.color}`}>
+                                {validatedEval.scoreGlobal}/5
+                            </span>
+                        </div>
+                    </div>
+                    <span className={`px-5 py-2.5 rounded-2xl text-sm font-black uppercase tracking-widest ${globalStyle.bg} ${globalStyle.color} border`}>
+                        {validatedEval.niveauRisque}
+                    </span>
+                </div>
+            )}
+
+            {/* DICT Indicators */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {dicLevels.map((item, idx) => {
                     const Icon = item.icon;
                     return (
@@ -109,8 +157,8 @@ export default function AssetCriticitePage({ params }: { params: Promise<{ asset
                                     <Icon size={24} />
                                 </div>
                                 <div>
-                                    <h5 className="text-slate-400 font-extrabold text-[10px] uppercase tracking-widest mb-1">{item.label}</h5>
-                                    <span className={`text-2xl font-black tracking-tighter ${item.color.replace('text-', 'text-indigo-900')}`}>{item.level}</span>
+                                    <h5 className="text-slate-400 font-extrabold text-xs uppercase tracking-widest mb-1">{item.label}</h5>
+                                    <span className={`text-xl font-black tracking-tighter ${item.color}`}>{item.level}</span>
                                 </div>
                             </div>
                         </div>
@@ -127,13 +175,13 @@ export default function AssetCriticitePage({ params }: { params: Promise<{ asset
                                 <History className="text-[#6b25f3]" size={20} />
                                 Historique des évaluations
                             </h4>
-                            <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest italic">Activité récente</span>
+                            <span className="text-xs font-black text-slate-300 uppercase tracking-widest italic">Activité récente</span>
                         </div>
 
                         <div className="overflow-x-auto">
                             <table className="w-full">
                                 <thead>
-                                    <tr className="border-b border-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    <tr className="border-b border-slate-50 text-xs font-black text-slate-400 uppercase tracking-widest">
                                         <th className="text-left pb-4 px-2">Date / Campagne</th>
                                         <th className="text-left pb-4 whitespace-nowrap">Progression d'évaluation</th>
                                         <th className="text-left pb-4">Niveau Risque</th>
@@ -148,7 +196,7 @@ export default function AssetCriticitePage({ params }: { params: Promise<{ asset
                                                 <td className="py-5 px-2">
                                                     <div className="flex flex-col">
                                                         <span className="text-sm font-black text-slate-800">{evalItem.date}</span>
-                                                        <span className="text-[11px] font-bold text-slate-400">{evalItem.campagne}</span>
+                                                        <span className="text-xs font-bold text-slate-400">{evalItem.campagne}</span>
                                                     </div>
                                                 </td>
                                                 <td className="py-5">
@@ -159,21 +207,27 @@ export default function AssetCriticitePage({ params }: { params: Promise<{ asset
                                                                 style={{ width: `${evalItem.progression}%` }}
                                                             ></div>
                                                         </div>
-                                                        <span className="text-[10px] font-black text-indigo-600">
+                                                        <span className="text-xs font-black text-indigo-600">
                                                             {evalItem.progression}%
                                                         </span>
                                                     </div>
                                                 </td>
                                                 <td className="py-5">
-                                                    <div className="flex items-center gap-2">
-                                                        <div className={`w-1.5 h-1.5 rounded-full ${evalItem.score === 'Élevé' ? 'bg-rose-500' : 'bg-amber-500'}`}></div>
-                                                        <span className={`text-xs font-black uppercase tracking-tight ${evalItem.score === 'Élevé' ? 'text-rose-600' : 'text-amber-600'}`}>
-                                                            {evalItem.score}
-                                                        </span>
-                                                    </div>
+                                                    {(() => {
+                                                        const s = getScoreStyle(evalItem.scoreGlobal);
+                                                        const hasScore = evalItem.niveauRisque && evalItem.niveauRisque !== 'À calculer';
+                                                        return (
+                                                            <div className="flex items-center gap-2">
+                                                                <div className={`w-1.5 h-1.5 rounded-full ${hasScore ? s.color.replace('text-', 'bg-') : 'bg-slate-300'}`}></div>
+                                                                <span className={`text-xs font-black uppercase tracking-tight ${hasScore ? s.color : 'text-slate-400'}`}>
+                                                                    {hasScore ? `${evalItem.scoreGlobal} - ${evalItem.niveauRisque}` : evalItem.score}
+                                                                </span>
+                                                            </div>
+                                                        );
+                                                    })()}
                                                 </td>
                                                 <td className="py-5">
-                                                    <span className="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[9px] font-black uppercase tracking-widest border border-slate-200">
+                                                    <span className="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-xs font-black uppercase tracking-widest border border-slate-200">
                                                         {evalItem.status}
                                                     </span>
                                                 </td>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, Search, MoreHorizontal, Edit2, Trash2, Shield, Filter, Building2 } from "lucide-react";
+import { Plus, Search, MoreHorizontal, Edit2, Trash2, Shield, Filter, Building2, ChevronDown, ChevronRight } from "lucide-react";
 
 // Types
 interface Organisation {
@@ -25,6 +25,7 @@ export default function ActifsPage() {
     const [orgFilter, setOrgFilter] = useState("all");
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingActif, setEditingActif] = useState<Actif | null>(null);
+    const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set(["all"]));
 
     // Form state
     const [formData, setFormData] = useState({
@@ -74,6 +75,50 @@ export default function ActifsPage() {
         const matchesOrg = orgFilter === "all" || actif.organisation?.id === orgFilter;
         return matchesSearch && matchesOrg;
     });
+
+    // Grouper les actifs par organisation
+    const groupedActifs = filteredActifs.reduce<Record<string, { org: Organisation | null; actifs: Actif[] }>>((acc, actif) => {
+        const key = actif.organisation?.id || "_none";
+        if (!acc[key]) {
+            acc[key] = { org: actif.organisation || null, actifs: [] };
+        }
+        acc[key].actifs.push(actif);
+        return acc;
+    }, {});
+
+    const groupKeys = Object.keys(groupedActifs).sort((a, b) => {
+        const nameA = groupedActifs[a].org?.nom || "ZZZ";
+        const nameB = groupedActifs[b].org?.nom || "ZZZ";
+        return nameA.localeCompare(nameB);
+    });
+
+    const toggleGroup = (key: string) => {
+        setExpandedGroups(prev => {
+            const next = new Set(prev);
+            if (next.has(key)) next.delete(key);
+            else next.add(key);
+            return next;
+        });
+    };
+
+    const expandAllGroups = () => {
+        setExpandedGroups(new Set(groupKeys));
+    };
+
+    const collapseAllGroups = () => {
+        setExpandedGroups(new Set());
+    };
+
+    // Ouvrir tous les groupes au chargement
+    useEffect(() => {
+        if (actifs.length > 0) {
+            const keys = actifs.reduce<Set<string>>((acc, a) => {
+                acc.add(a.organisation?.id || "_none");
+                return acc;
+            }, new Set());
+            setExpandedGroups(keys);
+        }
+    }, [actifs]);
 
     const openAddModal = () => {
         setEditingActif(null);
@@ -173,59 +218,100 @@ export default function ActifsPage() {
                     </div>
                 </div>
 
-                {/* Table */}
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                        <thead>
-                            <tr className="bg-white border-b border-slate-100">
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase w-[25%]">Nom de l'actif</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase w-[20%] text-center">Organisation</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase w-[25%]">Description</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Type</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {loading ? (
-                                <tr><td colSpan={5} className="py-12 text-center text-slate-400 font-medium italic">Chargement des données...</td></tr>
-                            ) : filteredActifs.length === 0 ? (
-                                <tr><td colSpan={5} className="py-12 text-center text-slate-400 font-medium italic">Aucun actif trouvé.</td></tr>
-                            ) : (
-                                filteredActifs.map((actif) => (
-                                    <tr key={actif.id} className="border-b border-slate-50 hover:bg-slate-50/80 transition-colors group">
-                                        <td className="py-4 px-6">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-xl bg-[#f8f5ff] flex items-center justify-center text-[#6b25f3] shrink-0 border border-purple-100">
-                                                    <Shield size={18} />
-                                                </div>
-                                                <span className="font-bold text-slate-800 text-[14.5px]">{actif.nom || 'Sans nom'}</span>
-                                            </div>
-                                        </td>
-                                        <td className="py-4 px-6 text-center">
-                                            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 font-extrabold text-[11px] uppercase tracking-wider">
-                                                <Building2 size={12} className="text-[#6b25f3]" />
-                                                {actif.organisation?.nom || 'Non spécifiée'}
-                                            </div>
-                                        </td>
-                                        <td className="py-4 px-6 text-sm text-slate-500 font-medium italic">
-                                            {actif.description || 'Aucune description'}
-                                        </td>
-                                        <td className="py-4 px-6">
-                                            <span className="inline-flex items-center px-3 py-1 rounded-lg text-[11px] uppercase tracking-widest font-black bg-indigo-50 text-indigo-600 border border-indigo-100">
-                                                {actif.type || 'Non défini'}
-                                            </span>
-                                        </td>
-                                        <td className="py-4 px-6 text-right">
-                                            <div className="flex items-center justify-end gap-2">
-                                                <button onClick={() => openEditModal(actif)} className="p-2.5 text-slate-400 hover:text-[#6b25f3] hover:bg-[#6b25f3]/10 rounded-xl transition-all"><Edit2 size={16} /></button>
-                                                <button onClick={() => handleDelete(actif.id)} className="p-2.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"><Trash2 size={16} /></button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
+                {/* Boutons déplier/replier */}
+                <div className="px-6 py-3 border-b border-slate-100 flex items-center justify-between bg-white">
+                    <p className="text-xs font-bold text-slate-400">
+                        {filteredActifs.length} actif{filteredActifs.length !== 1 ? "s" : ""} dans {groupKeys.length} organisation{groupKeys.length !== 1 ? "s" : ""}
+                    </p>
+                    <div className="flex items-center gap-1">
+                        <button onClick={expandAllGroups} className="text-xs font-bold text-slate-400 hover:text-[#6b25f3] px-2 py-1 rounded-md hover:bg-[#6b25f3]/5 transition-colors">
+                            Tout déplier
+                        </button>
+                        <span className="text-slate-200">|</span>
+                        <button onClick={collapseAllGroups} className="text-xs font-bold text-slate-400 hover:text-[#6b25f3] px-2 py-1 rounded-md hover:bg-[#6b25f3]/5 transition-colors">
+                            Tout replier
+                        </button>
+                    </div>
+                </div>
+
+                {/* Actifs groupés par organisation */}
+                <div>
+                    {loading ? (
+                        <div className="py-12 text-center text-slate-400 font-medium italic">Chargement des données...</div>
+                    ) : groupKeys.length === 0 ? (
+                        <div className="py-12 text-center text-slate-400 font-medium italic">Aucun actif trouvé.</div>
+                    ) : (
+                        groupKeys.map(key => {
+                            const group = groupedActifs[key];
+                            const isOpen = expandedGroups.has(key);
+                            return (
+                                <div key={key} className="border-b border-slate-100 last:border-b-0">
+                                    {/* En-tête du groupe */}
+                                    <button
+                                        onClick={() => toggleGroup(key)}
+                                        className="w-full flex items-center gap-3 px-6 py-4 bg-slate-50/80 hover:bg-slate-100/80 transition-colors text-left"
+                                    >
+                                        <span className="text-slate-400">
+                                            {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                                        </span>
+                                        <div className="w-8 h-8 rounded-lg bg-[#6b25f3]/10 flex items-center justify-center text-[#6b25f3] shrink-0">
+                                            <Building2 size={15} />
+                                        </div>
+                                        <span className="font-extrabold text-slate-700 text-sm">
+                                            {group.org?.nom || "Non rattachés"}
+                                        </span>
+                                        <span className="ml-auto text-xs font-bold text-slate-400 bg-white px-2.5 py-1 rounded-full border border-slate-200">
+                                            {group.actifs.length} actif{group.actifs.length !== 1 ? "s" : ""}
+                                        </span>
+                                    </button>
+
+                                    {/* Tableau des actifs du groupe */}
+                                    {isOpen && (
+                                        <div className="overflow-x-auto">
+                                            <table className="w-full text-left border-collapse">
+                                                <thead>
+                                                    <tr className="bg-white border-b border-slate-50">
+                                                        <th className="py-3 px-6 pl-16 text-xs font-extrabold text-slate-400 tracking-wider uppercase w-[30%]">Nom de l'actif</th>
+                                                        <th className="py-3 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase w-[35%]">Description</th>
+                                                        <th className="py-3 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Type</th>
+                                                        <th className="py-3 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {group.actifs.map((actif) => (
+                                                        <tr key={actif.id} className="border-b border-slate-50 last:border-b-0 hover:bg-slate-50/60 transition-colors group">
+                                                            <td className="py-3.5 px-6 pl-16">
+                                                                <div className="flex items-center gap-3">
+                                                                    <div className="w-9 h-9 rounded-xl bg-[#f8f5ff] flex items-center justify-center text-[#6b25f3] shrink-0 border border-purple-100">
+                                                                        <Shield size={15} />
+                                                                    </div>
+                                                                    <span className="font-bold text-slate-800 text-sm">{actif.nom || "Sans nom"}</span>
+                                                                </div>
+                                                            </td>
+                                                            <td className="py-3.5 px-6 text-sm text-slate-500 font-medium italic">
+                                                                {actif.description || "Aucune description"}
+                                                            </td>
+                                                            <td className="py-3.5 px-6">
+                                                                <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs uppercase tracking-widest font-black bg-indigo-50 text-indigo-600 border border-indigo-100">
+                                                                    {actif.type || "Non défini"}
+                                                                </span>
+                                                            </td>
+                                                            <td className="py-3.5 px-6 text-right">
+                                                                <div className="flex items-center justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                                    <button onClick={() => openEditModal(actif)} className="p-2 text-slate-400 hover:text-[#6b25f3] hover:bg-[#6b25f3]/10 rounded-lg transition-all"><Edit2 size={15} /></button>
+                                                                    <button onClick={() => handleDelete(actif.id)} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"><Trash2 size={15} /></button>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })
+                    )}
                 </div>
             </div>
 
@@ -244,7 +330,7 @@ export default function ActifsPage() {
                         <form onSubmit={handleSubmit} className="p-8">
                             <div className="space-y-6">
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-black text-slate-400 uppercase tracking-[0.1em] ml-1">Nom de l'actif <span className="text-red-500">*</span></label>
+                                    <label className="text-xs font-black text-slate-400 uppercase tracking-[0.1em] ml-1">Nom de l'actif <span className="text-red-500">*</span></label>
                                     <input
                                         type="text"
                                         required
@@ -256,7 +342,7 @@ export default function ActifsPage() {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-black text-slate-400 uppercase tracking-[0.1em] ml-1">Organisation de rattachement <span className="text-red-500">*</span></label>
+                                    <label className="text-xs font-black text-slate-400 uppercase tracking-[0.1em] ml-1">Organisation de rattachement <span className="text-red-500">*</span></label>
                                     <div className="relative">
                                         <Building2 size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                                         <select
@@ -274,7 +360,7 @@ export default function ActifsPage() {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-black text-slate-400 uppercase tracking-[0.1em] ml-1">Type d'actif</label>
+                                    <label className="text-xs font-black text-slate-400 uppercase tracking-[0.1em] ml-1">Type d'actif</label>
                                     <select
                                         value={formData.type}
                                         onChange={(e) => setFormData({ ...formData, type: e.target.value })}
@@ -290,7 +376,7 @@ export default function ActifsPage() {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-black text-slate-400 uppercase tracking-[0.1em] ml-1">Description</label>
+                                    <label className="text-xs font-black text-slate-400 uppercase tracking-[0.1em] ml-1">Description</label>
                                     <textarea
                                         value={formData.description}
                                         onChange={(e) => setFormData({ ...formData, description: e.target.value })}

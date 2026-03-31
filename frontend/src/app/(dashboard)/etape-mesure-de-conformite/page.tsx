@@ -145,10 +145,10 @@ export default function EtapeMesureDeConformitePage() {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-white border-b border-slate-100">
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Nom</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Description</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Mesure Associée</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Nom</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Description</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Mesure Associée</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -164,7 +164,7 @@ export default function EtapeMesureDeConformitePage() {
                                                 <div className="w-9 h-9 rounded-xl bg-[#eaf4ff] flex items-center justify-center text-[#6b25f3] shrink-0">
                                                     <ClipboardCheck size={16} />
                                                 </div>
-                                                <span className="font-bold text-slate-800 text-[14.5px] whitespace-nowrap">{el.name || '-'}</span>
+                                                <span className="font-bold text-slate-800 text-sm whitespace-nowrap">{el.name || '-'}</span>
                                             </div>
                                         </td>
                                         <td className="py-4 px-6">
@@ -204,7 +204,7 @@ export default function EtapeMesureDeConformitePage() {
                         <form onSubmit={handleSubmit} className="p-6">
                             <div className="space-y-5">
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Mesure de Conformité</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Mesure de Conformité</label>
                                     <select
                                         required
                                         value={formData.mesureDeConformiteId}
@@ -219,7 +219,7 @@ export default function EtapeMesureDeConformitePage() {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Nom de l'étape</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Nom de l'étape</label>
                                     <input
                                         type="text"
                                         required
@@ -231,7 +231,7 @@ export default function EtapeMesureDeConformitePage() {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Description</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Description</label>
                                     <textarea
                                         value={formData.description}
                                         onChange={(e) => setFormData({ ...formData, description: e.target.value })}

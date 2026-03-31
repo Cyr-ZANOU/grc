@@ -181,11 +181,11 @@ export default function CampagnesPage() {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-white border-b border-slate-100">
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Nom de la campagne</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Date de début</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Date de fin</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Statut</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Nom de la campagne</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Date de début</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Date de fin</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Statut</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -218,17 +218,17 @@ export default function CampagnesPage() {
                                                 <div className="w-9 h-9 rounded-xl bg-[#eaf4ff] flex items-center justify-center text-[#6b25f3] shrink-0">
                                                     <Target size={16} />
                                                 </div>
-                                                <span className="font-bold text-slate-800 text-[14.5px] whitespace-nowrap">{el.nom || '-'}</span>
+                                                <span className="font-bold text-slate-800 text-sm whitespace-nowrap">{el.nom || '-'}</span>
                                             </div>
                                         </td>
                                         <td className="py-4 px-6">
-                                            <span className="text-slate-600 font-medium text-[13px]">{el.dateDebut ? new Date(el.dateDebut).toLocaleDateString('fr-FR') : '-'}</span>
+                                            <span className="text-slate-600 font-medium text-sm">{el.dateDebut ? new Date(el.dateDebut).toLocaleDateString('fr-FR') : '-'}</span>
                                         </td>
                                         <td className="py-4 px-6">
-                                            <span className="text-slate-600 font-medium text-[13px]">{el.dateFin ? new Date(el.dateFin).toLocaleDateString('fr-FR') : '-'}</span>
+                                            <span className="text-slate-600 font-medium text-sm">{el.dateFin ? new Date(el.dateFin).toLocaleDateString('fr-FR') : '-'}</span>
                                         </td>
                                         <td className="py-4 px-6">
-                                            <span className={`inline-flex items-center px-2.5 py-1 rounded-full font-bold text-[11px] uppercase tracking-wide ${el.statut ? getStatusColor(el.statut) : 'bg-slate-100 text-slate-500'}`}>
+                                            <span className={`inline-flex items-center px-2.5 py-1 rounded-full font-bold text-xs uppercase tracking-wide ${el.statut ? getStatusColor(el.statut) : 'bg-slate-100 text-slate-500'}`}>
                                                 {el.statut ? getStatusLabel(el.statut) : 'Non défini'}
                                             </span>
                                         </td>
@@ -269,7 +269,7 @@ export default function CampagnesPage() {
                         <form onSubmit={handleSubmit} className="p-6">
                             <div className="space-y-5">
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Nom de la campagne</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Nom de la campagne</label>
                                     <input
                                         type="text"
                                         required
@@ -282,7 +282,7 @@ export default function CampagnesPage() {
 
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="space-y-1.5">
-                                        <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Date de début</label>
+                                        <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Date de début</label>
                                         <input
                                             type="date"
                                             value={formData.dateDebut}
@@ -291,7 +291,7 @@ export default function CampagnesPage() {
                                         />
                                     </div>
                                     <div className="space-y-1.5">
-                                        <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Date de fin</label>
+                                        <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Date de fin</label>
                                         <input
                                             type="date"
                                             min={new Date().toISOString().split('T')[0]} // Ne permet pas via le calendrier HTML de sélectionner une date passée
@@ -304,7 +304,7 @@ export default function CampagnesPage() {
 
                                 {editingElement && (
                                     <div className="space-y-1.5">
-                                        <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Statut Initial</label>
+                                        <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Statut Initial</label>
                                         <select
                                             value={formData.statut}
                                             onChange={(e) => setFormData({ ...formData, statut: e.target.value })}

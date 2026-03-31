@@ -11,4 +11,10 @@ export class CreateEtapeMiseEnConformiteDto {
   ordre?: number;
   @ApiPropertyOptional()
   preuve?: string;
+  @ApiPropertyOptional()
+  miseEnConformiteId?: string;
+  @ApiPropertyOptional()
+  mesureDeConformiteId?: string;
+  @ApiPropertyOptional()
+  etapeMesureDeConformiteId?: string;
 }

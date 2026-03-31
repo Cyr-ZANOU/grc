@@ -161,7 +161,7 @@ export default function GrilleConformitePage() {
                         <div key={domainName} className="bg-white rounded-[1.25rem] shadow-[0_4px_16px_rgba(0,0,0,0.02)] border border-slate-100/50 overflow-hidden mb-8">
                             <div className="p-6 border-b border-slate-100 flex items-center gap-3 bg-slate-50/50">
                                 <div className="w-4 h-4 rounded-full bg-[#6b25f3]"></div>
-                                <h3 className="text-[17px] font-black uppercase tracking-wide text-slate-900">
+                                <h3 className="text-lg font-black uppercase tracking-wide text-slate-900">
                                     {domainName}
                                 </h3>
                             </div>
@@ -170,9 +170,9 @@ export default function GrilleConformitePage() {
                                 <table className="w-full text-left border-collapse">
                                     <thead>
                                         <tr className="bg-white border-b border-slate-100">
-                                            <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider">MESURE / EXIGENCE</th>
+                                            <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider">MESURE / EXIGENCE</th>
                                             {niveaux.map((niv) => (
-                                                <th key={niv.id} className="py-4 px-4 text-[12px] font-extrabold text-slate-800 whitespace-nowrap bg-slate-50/30 text-center border-l border-slate-100/50">
+                                                <th key={niv.id} className="py-4 px-4 text-xs font-extrabold text-slate-800 whitespace-nowrap bg-slate-50/30 text-center border-l border-slate-100/50">
                                                     {niv.nom}
                                                 </th>
                                             ))}
@@ -185,11 +185,11 @@ export default function GrilleConformitePage() {
                                                     <td className="py-4 px-6 max-w-sm">
                                                         <div className="flex flex-col gap-1.5">
                                                             <div className="flex items-center gap-2">
-                                                                <span className="text-[10px] font-bold text-[#6b25f3] bg-[#f8f5ff] px-1.5 py-0.5 rounded uppercase tracking-wider tabular-nums">{q.mesureDeConformite?.name}</span>
+                                                                <span className="text-xs font-bold text-[#6b25f3] bg-[#f8f5ff] px-1.5 py-0.5 rounded uppercase tracking-wider tabular-nums">{q.mesureDeConformite?.name}</span>
                                                             </div>
                                                             <div className="flex items-start gap-2.5">
                                                                 <ClipboardCheck size={16} className="text-slate-400 shrink-0 mt-0.5" />
-                                                                <span className="text-[13.5px] font-bold text-slate-700 leading-snug">{q.questions}</span>
+                                                                <span className="text-sm font-bold text-slate-700 leading-snug">{q.questions}</span>
                                                             </div>
                                                         </div>
                                                     </td>
@@ -198,7 +198,7 @@ export default function GrilleConformitePage() {
                                                         return (
                                                             <td key={niv.id} className="py-3 px-4 relative group/cell border-l border-slate-50">
                                                                 <div className="min-h-[60px] flex flex-col justify-center">
-                                                                    <span className="text-[13px] text-slate-500 font-medium leading-relaxed">
+                                                                    <span className="text-sm text-slate-500 font-medium leading-relaxed">
                                                                         {cellContent?.description || <span className="text-slate-300 italic">Non défini</span>}
                                                                     </span>
                                                                     <div className="absolute inset-0 bg-[#6b25f3]/5 flex items-center justify-center opacity-0 group-hover/cell:opacity-100 transition-opacity rounded-lg m-1 cursor-pointer border border-[#6b25f3]/20"
@@ -238,7 +238,7 @@ export default function GrilleConformitePage() {
                             <div className="space-y-6">
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="space-y-1.5">
-                                        <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Niveau de Conformité</label>
+                                        <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Niveau de Conformité</label>
                                         <select
                                             required
                                             value={formData.niveauId}
@@ -254,7 +254,7 @@ export default function GrilleConformitePage() {
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Exigence liée</label>
+                                        <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Exigence liée</label>
                                         <select
                                             required
                                             value={formData.qualificationId}
@@ -275,7 +275,7 @@ export default function GrilleConformitePage() {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Description du critère pour ce niveau</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Description du critère pour ce niveau</label>
                                     <textarea
                                         required
                                         value={formData.description}

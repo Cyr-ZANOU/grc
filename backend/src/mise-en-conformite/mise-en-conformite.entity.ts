@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { StatutMiseEnConformite } from '../common/enums/statut-mise-en-conformite.enum';
 
@@ -23,4 +23,21 @@ export class MiseEnConformite {
   @ApiProperty({ enum: StatutMiseEnConformite })
   @Column({ type: 'enum', enum: StatutMiseEnConformite, default: StatutMiseEnConformite.EN_COURS })
   statut: StatutMiseEnConformite;
+
+  @Column({ nullable: true })
+  actifId: string;
+
+  @ManyToOne('ActifInformationnel', { nullable: true })
+  @JoinColumn({ name: 'actifId' })
+  actif: any;
+
+  @Column({ nullable: true })
+  evaluationConformiteId: string;
+
+  @ManyToOne('EvaluationConformite', { nullable: true })
+  @JoinColumn({ name: 'evaluationConformiteId' })
+  evaluationConformite: any;
+
+  @OneToMany('EtapeMiseEnConformite', 'miseEnConformite', { cascade: true })
+  etapes: any[];
 }

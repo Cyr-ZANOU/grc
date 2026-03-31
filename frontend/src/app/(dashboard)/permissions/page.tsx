@@ -74,9 +74,9 @@ export default function PermissionsPage() {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-white border-b border-slate-100">
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase w-1/4">Nom</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase w-1/4">Code Système</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase w-2/4">Description</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase w-1/4">Nom</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase w-1/4">Code Système</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase w-2/4">Description</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -92,7 +92,7 @@ export default function PermissionsPage() {
                                                 <div className="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
                                                     <KeyRound size={16} />
                                                 </div>
-                                                <span className="font-bold text-slate-800 text-[14.5px]">{perm.nom || '-'}</span>
+                                                <span className="font-bold text-slate-800 text-sm">{perm.nom || '-'}</span>
                                             </div>
                                         </td>
                                         <td className="py-4 px-6">

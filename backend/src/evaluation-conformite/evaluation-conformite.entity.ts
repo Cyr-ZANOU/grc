@@ -33,4 +33,24 @@ export class EvaluationConformite {
   @ApiProperty({ enum: StatutEvaluation })
   @Column({ type: 'enum', enum: StatutEvaluation, default: StatutEvaluation.EN_COURS })
   statut: StatutEvaluation;
+
+  @ApiProperty()
+  @Column({ type: 'float', nullable: true })
+  scoreGlobal: number;
+
+  @ApiProperty()
+  @Column({ type: 'float', nullable: true })
+  tauxConformite: number;
+
+  @ApiProperty()
+  @Column({ type: 'varchar', nullable: true })
+  niveauConformite: string;
+
+  @ApiProperty()
+  @Column({ type: 'int', nullable: true })
+  nonConformites: number;
+
+  @ApiProperty()
+  @Column({ type: 'simple-json', nullable: true })
+  scoresMesures: { mesureId: string; mesureNom: string; score: number }[];
 }

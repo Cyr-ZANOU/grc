@@ -5,6 +5,8 @@ import { EvaluationConformite } from './evaluation-conformite.entity';
 import { CreateEvaluationConformiteDto } from './create-evaluation-conformite.dto';
 import { NoteConformite } from '../note-conformite/note-conformite.entity';
 import { QualificationConformite } from '../qualification-conformite/qualification-conformite.entity';
+import { MesureDeConformite } from '../mesure-de-conformite/mesure-de-conformite.entity';
+import { NiveauConformite } from '../niveau-conformite/niveau-conformite.entity';
 import { StatutEvaluation } from '../common/enums/statut-evaluation.enum';
 
 @Injectable()
@@ -16,6 +18,10 @@ export class EvaluationConformiteService {
     private readonly noteRepository: Repository<NoteConformite>,
     @InjectRepository(QualificationConformite)
     private readonly qualificationRepository: Repository<QualificationConformite>,
+    @InjectRepository(MesureDeConformite)
+    private readonly mesureRepository: Repository<MesureDeConformite>,
+    @InjectRepository(NiveauConformite)
+    private readonly niveauRepository: Repository<NiveauConformite>,
   ) { }
 
   findAll() {
@@ -33,6 +39,21 @@ export class EvaluationConformiteService {
 
     return Promise.all(evaluations.map(async (evalItem) => {
       const noteCount = await this.noteRepository.count({ where: { evaluationId: evalItem.id } });
+
+      // Recalculer les scores pour les évaluations validées sans scores
+      if (evalItem.statut === StatutEvaluation.VALIDEE && evalItem.scoreGlobal === null) {
+        await this.calculateAndSaveScores(evalItem.id);
+        const updated = await this.repository.findOne({ where: { id: evalItem.id }, relations: ['campagne'] });
+        if (updated) {
+          return {
+            ...updated,
+            progression: totalQualifications > 0 ? Math.round((noteCount / totalQualifications) * 100) : 0,
+            noteCount,
+            totalQualifications
+          };
+        }
+      }
+
       return {
         ...evalItem,
         progression: totalQualifications > 0 ? Math.round((noteCount / totalQualifications) * 100) : 0,
@@ -73,10 +94,85 @@ export class EvaluationConformiteService {
       if (missingValues.length > 0) {
         throw new BadRequestException("Impossible de valider : toutes les notes de conformité doivent avoir une valeur.");
       }
+
+      // Calculer les scores lors de la validation
+      if (updateDto.statut === StatutEvaluation.VALIDEE) {
+        const scores = await this.calculateAndSaveScores(id);
+        Object.assign(updateDto, scores);
+      }
     }
 
     await this.repository.update(id, updateDto);
     return this.findOne(id);
+  }
+
+  async calculateAndSaveScores(evaluationId: string) {
+    const notes = await this.noteRepository.find({
+      where: { evaluationId },
+      relations: ['niveauQualification', 'niveauQualification.qualification', 'niveauQualification.qualification.mesureDeConformite']
+    });
+
+    // Récupérer le niveau max pour calculer le pourcentage
+    const niveaux = await this.niveauRepository.find();
+    const maxNiveau = niveaux.reduce((max, n) => Math.max(max, n.valeur || 0), 0);
+
+    // Récupérer les mesures
+    const mesures = await this.mesureRepository.find();
+
+    // Grouper les notes par mesure
+    const mesureScores: Record<string, { sum: number; count: number; nom: string }> = {};
+    for (const mesure of mesures) {
+      mesureScores[mesure.id] = { sum: 0, count: 0, nom: mesure.name };
+    }
+
+    let totalSum = 0;
+    let totalCount = 0;
+    let nonConformites = 0;
+
+    for (const note of notes) {
+      const mesureId = note.niveauQualification?.qualification?.mesureDeConformite?.id;
+      if (mesureId && mesureScores[mesureId]) {
+        mesureScores[mesureId].sum += note.valeur;
+        mesureScores[mesureId].count += 1;
+      }
+      totalSum += note.valeur;
+      totalCount += 1;
+      // Non conforme = niveau 1 (le plus bas)
+      if (note.valeur === 1) nonConformites++;
+    }
+
+    const scoreGlobal = totalCount > 0 ? Math.round((totalSum / totalCount) * 100) / 100 : undefined;
+    const tauxConformite = (scoreGlobal !== undefined && maxNiveau > 0)
+      ? Math.round((scoreGlobal / maxNiveau) * 10000) / 100
+      : undefined;
+
+    // Déterminer le niveau de conformité
+    let niveauConformite = 'Non Conforme';
+    if (tauxConformite !== undefined) {
+      if (tauxConformite >= 85) niveauConformite = 'Conforme Avancé';
+      else if (tauxConformite >= 65) niveauConformite = 'Conforme';
+      else if (tauxConformite >= 40) niveauConformite = 'Partiellement Conforme';
+      else niveauConformite = 'Non Conforme';
+    }
+
+    // Scores par mesure
+    const scoresMesures = Object.entries(mesureScores)
+      .filter(([_, v]) => v.count > 0)
+      .map(([mesureId, v]) => ({
+        mesureId,
+        mesureNom: v.nom,
+        score: Math.round((v.sum / v.count) * 100) / 100
+      }));
+
+    await this.repository.update(evaluationId, {
+      scoreGlobal,
+      tauxConformite,
+      niveauConformite,
+      nonConformites,
+      scoresMesures
+    } as any);
+
+    return { scoreGlobal, tauxConformite, niveauConformite, nonConformites, scoresMesures };
   }
 
   async remove(id: string) {

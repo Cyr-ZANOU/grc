@@ -127,9 +127,9 @@ export default function UtilisateursPage() {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-white border-b border-slate-100">
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">Email</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase">NPI</th>
-                                <th className="py-4 px-6 text-[12px] font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Email</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">NPI</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -145,11 +145,11 @@ export default function UtilisateursPage() {
                                                 <div className="w-10 h-10 rounded-xl bg-[#f8f5ff] flex items-center justify-center text-[#6b25f3] shrink-0">
                                                     <User size={18} />
                                                 </div>
-                                                <span className="font-bold text-slate-800 text-[14.5px]">{user.email || '-'}</span>
+                                                <span className="font-bold text-slate-800 text-sm">{user.email || '-'}</span>
                                             </div>
                                         </td>
                                         <td className="py-4 px-6">
-                                            <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[12px] font-bold bg-slate-100 text-slate-600">
+                                            <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-slate-100 text-slate-600">
                                                 {user.npi || 'Non défini'}
                                             </span>
                                         </td>
@@ -181,7 +181,7 @@ export default function UtilisateursPage() {
                         <form onSubmit={handleSubmit} className="p-6">
                             <div className="space-y-5">
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">Email</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Email</label>
                                     <input
                                         type="email"
                                         required
@@ -193,7 +193,7 @@ export default function UtilisateursPage() {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[12px] font-extrabold text-slate-500 uppercase tracking-wider ml-1">NPI</label>
+                                    <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">NPI</label>
                                     <input
                                         type="text"
                                         value={formData.npi}
