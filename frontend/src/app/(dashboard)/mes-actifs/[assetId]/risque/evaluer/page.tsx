@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Check, Save, MessageSquare } from "lucide-react";
+import { Check, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 interface Menace {
@@ -13,12 +13,6 @@ interface Menace {
 }
 
 interface EchelleProbabilite {
-    id: string;
-    nom: string;
-    valeur: number;
-}
-
-interface NiveauCriticite {
     id: string;
     nom: string;
     valeur: number;
@@ -37,7 +31,6 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
 
     const [menaces, setMenaces] = useState<Menace[]>([]);
     const [echelles, setEchelles] = useState<EchelleProbabilite[]>([]);
-    const [niveauxImpact, setNiveauxImpact] = useState<NiveauCriticite[]>([]);
     const [grilleElements, setGrilleElements] = useState<MenaceEchelle[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -53,10 +46,9 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
     const fetchData = async () => {
         try {
             const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1002";
-            const [menaceRes, echRes, nivRes, campRes, critRes, grilleRes] = await Promise.all([
+            const [menaceRes, echRes, campRes, critRes, grilleRes] = await Promise.all([
                 fetch(`${apiUrl}/menace`),
                 fetch(`${apiUrl}/echelle-probabilite`),
-                fetch(`${apiUrl}/niveau-de-criticite`),
                 fetch(`${apiUrl}/campagne-evaluation`),
                 fetch(`${apiUrl}/evaluation-criticite/actif/${assetId}`),
                 fetch(`${apiUrl}/menace-echelle-probabilite`),
@@ -66,10 +58,6 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
             if (echRes.ok) {
                 const data = await echRes.json();
                 setEchelles(data.sort((a: EchelleProbabilite, b: EchelleProbabilite) => a.valeur - b.valeur));
-            }
-            if (nivRes.ok) {
-                const data = await nivRes.json();
-                setNiveauxImpact(data.sort((a: NiveauCriticite, b: NiveauCriticite) => a.valeur - b.valeur));
             }
             if (grilleRes.ok) setGrilleElements(await grilleRes.json());
 
@@ -122,24 +110,11 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
         if (evaluation && evaluation.statut !== 'EN_COURS') return;
 
         const current = selections[menaceId] || { probabilite: 0, impact: getDefaultImpact(), commentaire: "" };
-        const newSel = { ...current, probabilite: probValeur };
+        const impact = current.impact > 0 ? current.impact : getDefaultImpact() || 1;
+        const newSel = { ...current, probabilite: probValeur, impact };
         setSelections(prev => ({ ...prev, [menaceId]: newSel }));
 
-        if (newSel.impact > 0) {
-            await saveNote(menaceId, newSel.probabilite, newSel.impact, newSel.commentaire);
-        }
-    };
-
-    const handleSelectImpact = async (menaceId: string, impactValeur: number) => {
-        if (!activeCampaign || (evaluation && evaluation.statut !== 'EN_COURS')) return;
-
-        const current = selections[menaceId] || { probabilite: 0, impact: 0, commentaire: "" };
-        const newSel = { ...current, impact: impactValeur };
-        setSelections(prev => ({ ...prev, [menaceId]: newSel }));
-
-        if (newSel.probabilite > 0) {
-            await saveNote(menaceId, newSel.probabilite, newSel.impact, newSel.commentaire);
-        }
+        await saveNote(menaceId, newSel.probabilite, newSel.impact, newSel.commentaire);
     };
 
     const saveNote = async (menaceId: string, probabilite: number, impact: number, commentaire: string) => {
@@ -175,20 +150,11 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
         }
     };
 
-    const getRisqueLevel = (prob: number, impact: number) => {
-        const score = prob * impact;
-        if (score >= 20) return { label: "Critique", color: "text-red-700 bg-red-50", score };
-        if (score >= 12) return { label: "Eleve", color: "text-orange-700 bg-orange-50", score };
-        if (score >= 6) return { label: "Modere", color: "text-amber-700 bg-amber-50", score };
-        if (score > 0) return { label: "Faible", color: "text-emerald-700 bg-emerald-50", score };
-        return { label: "-", color: "text-slate-400 bg-slate-50", score: 0 };
-    };
-
     const getCellContent = (menaceId: string, echelleId: string) => {
         return grilleElements.find(e => e.menace?.id === menaceId && e.echelleProbabilite?.id === echelleId);
     };
 
-    const completedCount = Object.keys(selections).filter(k => selections[k].probabilite > 0 && selections[k].impact > 0).length;
+    const completedCount = Object.keys(selections).filter(k => selections[k].probabilite > 0).length;
     const isReadOnly = evaluation && evaluation.statut !== 'EN_COURS';
 
     const categorieColors: Record<string, { dot: string }> = {
@@ -306,15 +272,11 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
                                                 {ech.nom}
                                             </th>
                                         ))}
-                                        <th className="py-4 px-4 text-xs font-extrabold text-slate-800 text-center">Impact</th>
-                                        <th className="py-4 px-4 text-xs font-extrabold text-slate-800 text-center">Risque</th>
-                                        <th className="py-4 px-2 text-xs font-extrabold text-slate-400 w-[30px]"></th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-50">
                                     {catMenaces.map((menace, idx) => {
                                         const sel = selections[menace.id] || { probabilite: 0, impact: getDefaultImpact(), commentaire: "" };
-                                        const risque = getRisqueLevel(sel.probabilite, sel.impact);
 
                                         return (
                                             <tr key={menace.id} className="hover:bg-slate-50/30 transition-colors group">
@@ -343,39 +305,6 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
                                                     );
                                                 })}
 
-                                                {/* Colonne Impact */}
-                                                <td className="py-3 px-3 text-center">
-                                                    <select value={sel.impact}
-                                                        onChange={(e) => handleSelectImpact(menace.id, parseFloat(e.target.value))}
-                                                        disabled={!!isReadOnly}
-                                                        className="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6b25f3]/20 transition-all disabled:opacity-60 w-full min-w-[80px]">
-                                                        <option value={0}>...</option>
-                                                        {niveauxImpact.map(n => <option key={n.id} value={n.valeur}>{n.nom}</option>)}
-                                                    </select>
-                                                </td>
-
-                                                {/* Colonne Risque calcule */}
-                                                <td className="py-3 px-3 text-center">
-                                                    <span className={`inline-flex items-center px-2 py-1 rounded-lg text-[10px] font-black ${risque.color} border`}>
-                                                        {risque.score > 0 ? `${risque.score}` : "-"}
-                                                    </span>
-                                                </td>
-
-                                                {/* Commentaire */}
-                                                <td className="py-3 px-2">
-                                                    <button title="Commentaire"
-                                                        onClick={() => {
-                                                            const comment = prompt("Commentaire :", sel.commentaire);
-                                                            if (comment !== null && sel.probabilite > 0 && sel.impact > 0) {
-                                                                saveNote(menace.id, sel.probabilite, sel.impact, comment);
-                                                                setSelections(prev => ({ ...prev, [menace.id]: { ...sel, commentaire: comment } }));
-                                                            }
-                                                        }}
-                                                        disabled={!!isReadOnly}
-                                                        className={`p-1.5 rounded-lg transition-colors ${sel.commentaire ? 'text-[#6b25f3] bg-indigo-50' : 'text-slate-300 hover:text-slate-500'} disabled:opacity-60`}>
-                                                        <MessageSquare size={14} />
-                                                    </button>
-                                                </td>
                                             </tr>
                                         );
                                     })}
