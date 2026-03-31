@@ -3,12 +3,15 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Utilisateur } from './utilisateur.entity';
 import { CreateUtilisateurDto } from './create-utilisateur.dto';
+import { AffectationActif } from '../affectation-actif/affectation-actif.entity';
 
 @Injectable()
 export class UtilisateurService {
   constructor(
     @InjectRepository(Utilisateur)
     private readonly repository: Repository<Utilisateur>,
+    @InjectRepository(AffectationActif)
+    private readonly affectationRepository: Repository<AffectationActif>,
   ) { }
 
   findAll() {
@@ -40,5 +43,30 @@ export class UtilisateurService {
 
   async remove(id: string) {
     await this.repository.delete(id);
+  }
+
+  async getPermissions(userId: string): Promise<{ roles: string[]; permissions: string[] }> {
+    const affectations = await this.affectationRepository.find({
+      where: { utilisateur: { id: userId } },
+    });
+
+    const rolesSet = new Set<string>();
+    const permissionsSet = new Set<string>();
+
+    for (const aff of affectations) {
+      if (aff.role) {
+        rolesSet.add(aff.role.nom);
+        if (aff.role.permissions) {
+          for (const perm of aff.role.permissions) {
+            permissionsSet.add(perm.code);
+          }
+        }
+      }
+    }
+
+    return {
+      roles: Array.from(rolesSet),
+      permissions: Array.from(permissionsSet),
+    };
   }
 }

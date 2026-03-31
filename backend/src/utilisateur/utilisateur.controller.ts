@@ -23,6 +23,12 @@ export class UtilisateurController {
     return this.service.findAll();
   }
 
+  @Get(':id/permissions')
+  @ApiOperation({ summary: 'Récupérer les rôles et permissions d\'un utilisateur' })
+  getPermissions(@Param('id') id: string) {
+    return this.service.getPermissions(id);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Récupérer un element par uuid' })
   @ApiResponse({ type: Utilisateur })

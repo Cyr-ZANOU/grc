@@ -48,6 +48,20 @@ import { Organisation } from './organisation/organisation.entity';
 import { NiveauConformiteModule } from './niveau-conformite/niveau-conformite.module';
 import { NiveauDeConformiteQualificationConformiteModule } from './niveau-de-conformite-qualification-conformite/niveau-de-conformite-qualification-conformite.module';
 
+import { CategorieMenaceModule } from './categorie-menace/categorie-menace.module';
+import { MenaceModule } from './menace/menace.module';
+import { EchelleProbabiliteModule } from './echelle-probabilite/echelle-probabilite.module';
+import { EvaluationRisqueModule } from './evaluation-risque/evaluation-risque.module';
+import { NoteRisqueModule } from './note-risque/note-risque.module';
+import { PlanTraitementModule } from './plan-traitement/plan-traitement.module';
+import { MenaceEchelleProbabiliteModule } from './menace-echelle-probabilite/menace-echelle-probabilite.module';
+import { IncidentModule } from './incident/incident.module';
+import { ActionIncidentModule } from './action-incident/action-incident.module';
+import { NotificationModule } from './notification/notification.module';
+import { CommentaireValidationModule } from './commentaire-validation/commentaire-validation.module';
+
+import { DocumentModule } from './document/document.module';
+import { ExportImportModule } from './export-import/export-import.module';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuditLogModule } from './audit-log/audit-log.module';
 import { VerificationIdentiteModule } from './verification-identite/verification-identite.module';
@@ -89,6 +103,31 @@ import { ScheduleModule } from '@nestjs/schedule';
     VerificationIdentiteModule,
     NiveauConformiteModule,
     NiveauDeConformiteQualificationConformiteModule,
+
+    // Risques
+    CategorieMenaceModule,
+    MenaceModule,
+    EchelleProbabiliteModule,
+    EvaluationRisqueModule,
+    NoteRisqueModule,
+    PlanTraitementModule,
+    MenaceEchelleProbabiliteModule,
+
+    // Incidents
+    IncidentModule,
+    ActionIncidentModule,
+
+    // Notifications
+    NotificationModule,
+
+    // Documents
+    DocumentModule,
+
+    // Export / Import
+    ExportImportModule,
+
+    // Validation / Approbation
+    CommentaireValidationModule,
   ],
   controllers: [AppController],
   providers: [AppService],

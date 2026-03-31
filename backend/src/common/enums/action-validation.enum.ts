@@ -1,0 +1,7 @@
+export enum ActionValidation {
+    SOUMIS = 'SOUMIS',
+    APPROUVE = 'APPROUVE',
+    REJETE = 'REJETE',
+    COMMENTAIRE = 'COMMENTAIRE',
+    DEMANDE_REVISION = 'DEMANDE_REVISION',
+}

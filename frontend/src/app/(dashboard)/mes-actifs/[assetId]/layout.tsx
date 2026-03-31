@@ -10,6 +10,7 @@ import {
     ChevronRight,
     Building2,
     ShieldCheck,
+    ShieldAlert,
     Info
 } from "lucide-react";
 
@@ -59,6 +60,14 @@ export default function AssetLayout({
             href: `/mes-actifs/${assetId}/conformite`,
             color: "text-emerald-500",
             accent: "bg-emerald-500"
+        },
+        {
+            id: "risque",
+            label: "Risques",
+            icon: ShieldAlert,
+            href: `/mes-actifs/${assetId}/risque`,
+            color: "text-red-500",
+            accent: "bg-red-500"
         },
         {
             id: "criticite",

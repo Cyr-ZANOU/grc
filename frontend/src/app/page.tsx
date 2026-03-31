@@ -36,6 +36,15 @@ export default function LoginPage() {
       // Enregistrer l'utilisateur dans le cache local
       localStorage.setItem("user", JSON.stringify(responseData.data));
 
+      // Charger les permissions de l'utilisateur
+      try {
+        const permRes = await fetch(`${apiUrl}/utilisateur/${responseData.data.systemId}/permissions`);
+        if (permRes.ok) {
+          const perms = await permRes.json();
+          localStorage.setItem("userPermissions", JSON.stringify(perms));
+        }
+      } catch (e) { /* permissions will be loaded later */ }
+
       // Rediriger vers le back-office
       router.push("/tableaudebord");
 

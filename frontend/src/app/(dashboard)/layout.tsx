@@ -6,8 +6,9 @@ import { usePathname, useRouter } from "next/navigation";
 import {
     Search, Bell, ChevronDown, Activity, LayoutDashboard, FileText, Building2,
     ShieldCheck, ChevronRight, Menu, X, ChevronLeft, ClipboardCheck, Target,
-    Briefcase, History, Shield
+    Briefcase, History, Shield, ShieldAlert, AlertOctagon
 } from "lucide-react";
+import { usePermissions } from "@/hooks/usePermissions";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
@@ -17,12 +18,38 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
+    const [isNotifOpen, setIsNotifOpen] = useState(false);
+    const [notifications, setNotifications] = useState<any[]>([]);
+    const [unreadCount, setUnreadCount] = useState(0);
+    const { hasPermission, hasAnyPermission } = usePermissions();
 
     useEffect(() => {
         const storedUser = localStorage.getItem("user");
         if (!storedUser) router.push("/");
         else setUser(JSON.parse(storedUser));
     }, [router]);
+
+    const fetchNotifications = async () => {
+        try {
+            const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1002";
+            const [notifRes, countRes] = await Promise.all([
+                fetch(`${apiUrl}/notification/unread`),
+                fetch(`${apiUrl}/notification/count`),
+            ]);
+            if (notifRes.ok) setNotifications(await notifRes.json());
+            if (countRes.ok) { const data = await countRes.json(); setUnreadCount(typeof data === 'number' ? data : data.count || 0); }
+        } catch (e) { /* notification API may not be ready yet */ }
+    };
+
+    useEffect(() => { fetchNotifications(); const interval = setInterval(fetchNotifications, 60000); return () => clearInterval(interval); }, []);
+
+    const markAllRead = async () => {
+        try {
+            const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1002";
+            await fetch(`${apiUrl}/notification/mark-all-read`, { method: 'PATCH' });
+            setUnreadCount(0); setNotifications(prev => prev.map(n => ({ ...n, lue: true })));
+        } catch (e) {}
+    };
 
     useEffect(() => { setIsMobileMenuOpen(false); }, [pathname]);
 
@@ -92,52 +119,75 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     </div>
                 </div>
 
-                {/* Navigation */}
+                {/* Navigation - controlled by permissions */}
                 <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
-                    <NavLink href="/tableaudebord" icon={LayoutDashboard} label="Tableau de bord" exact />
-                    <NavLink href="/mes-actifs" icon={Briefcase} label="Mes Actifs" />
-                    <NavLink href="/campagnes" icon={Target} label="Campagnes" exact />
+                    {hasPermission('DASHBOARD_VIEW') && <NavLink href="/tableaudebord" icon={LayoutDashboard} label="Tableau de bord" exact />}
+                    {hasPermission('ACTIF_VIEW') && <NavLink href="/mes-actifs" icon={Briefcase} label="Mes Actifs" />}
+                    {hasPermission('CAMPAGNE_VIEW') && <NavLink href="/campagnes" icon={Target} label="Campagnes" exact />}
 
-                    <div className="pt-4 pb-1.5">
-                        {!isSidebarCollapsed && <p className="px-3 text-[10px] font-semibold text-slate-300 uppercase tracking-widest">Administration</p>}
-                    </div>
+                    {hasAnyPermission('ORGANISATION_VIEW', 'ACTIF_MANAGE', 'UTILISATEUR_VIEW', 'ROLE_MANAGE', 'AFFECTATION_VIEW') && (
+                        <div className="pt-4 pb-1.5">
+                            {!isSidebarCollapsed && <p className="px-3 text-[10px] font-semibold text-slate-300 uppercase tracking-widest">Administration</p>}
+                        </div>
+                    )}
 
-                    <NavSection icon={Building2} label="Perimetre" menuKey="perimetre" children={[
-                        { href: "/organisations", label: "Organisations" },
-                        { href: "/actifs", label: "Actifs" },
-                    ]} />
-                    <NavSection icon={ShieldCheck} label="Acces & Securite" menuKey="acces" children={[
-                        { href: "/utilisateurs", label: "Utilisateurs" },
-                        { href: "/roles", label: "Roles" },
-                        { href: "/permissions", label: "Permissions" },
-                        { href: "/affectations", label: "Affectations" },
-                    ]} />
+                    {hasAnyPermission('ORGANISATION_VIEW', 'ACTIF_MANAGE') && (
+                        <NavSection icon={Building2} label="Perimetre" menuKey="perimetre" children={[
+                            ...(hasPermission('ORGANISATION_VIEW') ? [{ href: "/organisations", label: "Organisations" }] : []),
+                            ...(hasPermission('ACTIF_VIEW') ? [{ href: "/actifs", label: "Actifs" }] : []),
+                        ]} />
+                    )}
+                    {hasAnyPermission('UTILISATEUR_VIEW', 'ROLE_MANAGE', 'AFFECTATION_VIEW') && (
+                        <NavSection icon={ShieldCheck} label="Acces & Securite" menuKey="acces" children={[
+                            ...(hasPermission('UTILISATEUR_VIEW') ? [{ href: "/utilisateurs", label: "Utilisateurs" }] : []),
+                            ...(hasPermission('ROLE_MANAGE') ? [{ href: "/roles", label: "Roles" }, { href: "/permissions", label: "Permissions" }] : []),
+                            ...(hasPermission('AFFECTATION_VIEW') ? [{ href: "/affectations", label: "Affectations" }] : []),
+                        ]} />
+                    )}
 
-                    <div className="pt-4 pb-1.5">
-                        {!isSidebarCollapsed && <p className="px-3 text-[10px] font-semibold text-slate-300 uppercase tracking-widest">Referentiels</p>}
-                    </div>
+                    {hasAnyPermission('REFERENTIEL_VIEW', 'REF_RISQUE_VIEW') && (
+                        <div className="pt-4 pb-1.5">
+                            {!isSidebarCollapsed && <p className="px-3 text-[10px] font-semibold text-slate-300 uppercase tracking-widest">Referentiels</p>}
+                        </div>
+                    )}
 
-                    <NavSection icon={Activity} label="Criticite" menuKey="criticite" children={[
-                        { href: "/grille-criticite", label: "Grille" },
-                        { href: "/criticites", label: "Dimensions" },
-                        { href: "/qualification-criticite", label: "Qualifications" },
-                        { href: "/niveaux-criticite", label: "Niveaux" },
-                    ]} />
-                    <NavSection icon={ClipboardCheck} label="Conformite" menuKey="conformite" children={[
-                        { href: "/grille-conformite", label: "Grille" },
-                        { href: "/niveau-conformite", label: "Niveaux" },
-                        { href: "/conformites", label: "Standards" },
-                        { href: "/qualification-conformite", label: "Qualifications" },
-                        { href: "/mesure-de-conformite", label: "Mesures" },
-                        { href: "/etape-mesure-de-conformite", label: "Etapes mesures" },
-                    ]} />
+                    {hasAnyPermission('REFERENTIEL_VIEW', 'EVAL_CRITICITE_VIEW') && (
+                        <NavSection icon={Activity} label="Criticite" menuKey="criticite" children={[
+                            { href: "/grille-criticite", label: "Grille" },
+                            { href: "/criticites", label: "Dimensions" },
+                            { href: "/qualification-criticite", label: "Qualifications" },
+                            { href: "/niveaux-criticite", label: "Niveaux" },
+                        ]} />
+                    )}
+                    {hasAnyPermission('REF_RISQUE_VIEW', 'EVAL_RISQUE_VIEW') && (
+                        <NavSection icon={ShieldAlert} label="Risques" menuKey="risques" children={[
+                            { href: "/grille-risque", label: "Grille" },
+                            { href: "/categories-menace", label: "Categories" },
+                            { href: "/menaces", label: "Menaces" },
+                            { href: "/echelle-probabilite", label: "Probabilites" },
+                        ]} />
+                    )}
+                    {hasAnyPermission('REFERENTIEL_VIEW', 'EVAL_CONFORMITE_VIEW') && (
+                        <NavSection icon={ClipboardCheck} label="Conformite" menuKey="conformite" children={[
+                            { href: "/grille-conformite", label: "Grille" },
+                            { href: "/niveau-conformite", label: "Niveaux" },
+                            { href: "/conformites", label: "Standards" },
+                            { href: "/qualification-conformite", label: "Qualifications" },
+                            { href: "/mesure-de-conformite", label: "Mesures" },
+                            { href: "/etape-mesure-de-conformite", label: "Etapes mesures" },
+                        ]} />
+                    )}
 
-                    <div className="pt-4 pb-1.5">
-                        {!isSidebarCollapsed && <p className="px-3 text-[10px] font-semibold text-slate-300 uppercase tracking-widest">Suivi</p>}
-                    </div>
+                    {hasAnyPermission('INCIDENT_VIEW', 'DOCUMENT_VIEW', 'AUDIT_VIEW', 'RAPPORT_VIEW') && (
+                        <div className="pt-4 pb-1.5">
+                            {!isSidebarCollapsed && <p className="px-3 text-[10px] font-semibold text-slate-300 uppercase tracking-widest">Suivi</p>}
+                        </div>
+                    )}
 
-                    <NavLink href="/journal-audit" icon={History} label="Journal d'audit" exact />
-                    <NavLink href="/rapports" icon={FileText} label="Rapports" exact />
+                    {hasPermission('INCIDENT_VIEW') && <NavLink href="/incidents" icon={AlertOctagon} label="Incidents" />}
+                    {hasPermission('DOCUMENT_VIEW') && <NavLink href="/documents" icon={FileText} label="Documents" />}
+                    {hasPermission('AUDIT_VIEW') && <NavLink href="/journal-audit" icon={History} label="Journal d'audit" exact />}
+                    {hasPermission('RAPPORT_VIEW') && <NavLink href="/rapports" icon={FileText} label="Rapports" exact />}
                 </nav>
 
                 {/* Collapse Toggle */}
@@ -163,10 +213,44 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     </div>
 
                     <div className="flex items-center gap-3 shrink-0">
-                        <button className="relative p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-lg transition-colors">
-                            <Bell size={19} />
-                            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
-                        </button>
+                        {/* Notifications */}
+                        <div className="relative">
+                            <button onClick={() => { setIsNotifOpen(!isNotifOpen); setIsMenuOpen(false); }} className="relative p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-lg transition-colors">
+                                <Bell size={19} />
+                                {unreadCount > 0 && (
+                                    <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-red-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white px-1">{unreadCount > 9 ? '9+' : unreadCount}</span>
+                                )}
+                            </button>
+                            {isNotifOpen && (
+                                <>
+                                    <div className="fixed inset-0 z-40" onClick={() => setIsNotifOpen(false)} />
+                                    <div className="absolute right-0 top-12 w-80 bg-white rounded-xl shadow-lg shadow-slate-200/50 border border-slate-200 overflow-hidden z-50">
+                                        <div className="px-4 py-3 border-b border-slate-100 flex justify-between items-center">
+                                            <span className="text-sm font-bold text-slate-900">Notifications</span>
+                                            {unreadCount > 0 && <button onClick={markAllRead} className="text-xs font-bold text-[#6b25f3] hover:underline">Tout marquer lu</button>}
+                                        </div>
+                                        <div className="max-h-80 overflow-y-auto">
+                                            {notifications.length === 0 ? (
+                                                <p className="text-sm text-slate-400 text-center py-8">Aucune notification</p>
+                                            ) : (
+                                                notifications.slice(0, 10).map((n: any) => (
+                                                    <div key={n.id} className={`px-4 py-3 border-b border-slate-50 hover:bg-slate-50 transition-colors ${!n.lue ? 'bg-indigo-50/30' : ''}`}>
+                                                        <div className="flex items-start gap-2">
+                                                            <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.severite === 'DANGER' ? 'bg-red-500' : n.severite === 'WARNING' ? 'bg-amber-500' : 'bg-blue-500'}`}></div>
+                                                            <div className="flex-1 min-w-0">
+                                                                <p className="text-xs font-bold text-slate-800 truncate">{n.titre}</p>
+                                                                <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">{n.message}</p>
+                                                                <p className="text-[10px] text-slate-300 mt-1">{n.dateCreation ? new Date(n.dateCreation).toLocaleString() : ''}</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ))
+                                            )}
+                                        </div>
+                                    </div>
+                                </>
+                            )}
+                        </div>
 
                         <div className="relative">
                             <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-50 transition-colors">
@@ -186,7 +270,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                         </div>
                                         <div className="py-1">
                                             <Link href="/profil" className="block px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50 transition-colors" onClick={() => setIsMenuOpen(false)}>Mon Profil</Link>
-                                            <button className="block w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors" onClick={() => { setIsMenuOpen(false); localStorage.removeItem("user"); router.push("/"); }}>
+                                            <button className="block w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors" onClick={() => { setIsMenuOpen(false); localStorage.removeItem("user"); localStorage.removeItem("userPermissions"); router.push("/"); }}>
                                                 Deconnexion
                                             </button>
                                         </div>
