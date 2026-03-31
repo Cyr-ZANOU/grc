@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Briefcase, Search, Activity, ShieldCheck, Calendar, Type, ClipboardList, Wrench, AlertTriangle, PlayCircle, ChevronDown, BarChart3, TrendingUp, Filter, X } from "lucide-react";
+import { Briefcase, Search, Activity, ShieldCheck, Calendar, Type, ClipboardList, Wrench, AlertTriangle, PlayCircle, ChevronDown, BarChart3, TrendingUp, Filter, X, ShieldAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -18,6 +18,7 @@ interface AssetEvalData {
     actifId: string;
     criticite: { scoreGlobal: number | null; niveauRisque: string | null; statut: string } | null;
     conformite: { tauxConformite: number | null; niveauConformite: string | null; statut: string } | null;
+    risque: { scoreGlobal: number | null; niveauRisque: string | null; statut: string } | null;
 }
 
 export default function MesActifsPage() {
@@ -55,11 +56,12 @@ export default function MesActifsPage() {
                 const evalResults: Record<string, AssetEvalData> = {};
 
                 await Promise.all(uniqueActifIds.map(async (actifId) => {
-                    const entry: AssetEvalData = { actifId, criticite: null, conformite: null };
+                    const entry: AssetEvalData = { actifId, criticite: null, conformite: null, risque: null };
                     try {
-                        const [critRes, confRes] = await Promise.all([
+                        const [critRes, confRes, risqueRes] = await Promise.all([
                             fetch(`${apiUrl}/evaluation-criticite/actif/${actifId}`),
                             fetch(`${apiUrl}/evaluation-conformite/actif/${actifId}`),
+                            fetch(`${apiUrl}/evaluation-risque/actif/${actifId}`),
                         ]);
                         if (critRes.ok) {
                             const crits = await critRes.json();
@@ -72,6 +74,12 @@ export default function MesActifsPage() {
                             const validated = confs.find((e: any) => e.statut === 'VALIDEE');
                             if (validated) entry.conformite = { tauxConformite: validated.tauxConformite, niveauConformite: validated.niveauConformite, statut: validated.statut };
                             else if (confs.length > 0) entry.conformite = { tauxConformite: null, niveauConformite: null, statut: confs[0].statut };
+                        }
+                        if (risqueRes.ok) {
+                            const risques = await risqueRes.json();
+                            const validated = risques.find((e: any) => e.statut === 'VALIDEE');
+                            if (validated) entry.risque = { scoreGlobal: validated.scoreGlobal, niveauRisque: validated.niveauRisque, statut: validated.statut };
+                            else if (risques.length > 0) entry.risque = { scoreGlobal: null, niveauRisque: null, statut: risques[0].statut };
                         }
                     } catch { }
                     evalResults[actifId] = entry;
@@ -103,6 +111,16 @@ export default function MesActifsPage() {
             case 'Conforme': return { color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200' };
             case 'Partiellement Conforme': return { color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200' };
             case 'Non Conforme': return { color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200' };
+            default: return { color: 'text-slate-400', bg: 'bg-slate-50', border: 'border-slate-200' };
+        }
+    };
+
+    const getRisqueStyle = (niveau: string | null) => {
+        switch (niveau) {
+            case 'Critique': return { color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200' };
+            case 'Élevé': return { color: 'text-orange-600', bg: 'bg-orange-50', border: 'border-orange-200' };
+            case 'Modéré': return { color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200' };
+            case 'Faible': return { color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200' };
             default: return { color: 'text-slate-400', bg: 'bg-slate-50', border: 'border-slate-200' };
         }
     };
@@ -197,18 +215,19 @@ export default function MesActifsPage() {
                                 <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Actif</th>
                                 <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Type</th>
                                 <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase">Rôle</th>
-                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-center">Criticité</th>
-                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-center">Conformité</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-center">Criticite</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-center">Risque</th>
+                                <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-center">Conformite</th>
                                 <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-center">Statut</th>
                                 <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider uppercase text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {loading ? (
-                                <tr><td colSpan={7} className="py-12 text-center text-slate-400 font-medium animate-pulse">Chargement en cours...</td></tr>
+                                <tr><td colSpan={8} className="py-12 text-center text-slate-400 font-medium animate-pulse">Chargement en cours...</td></tr>
                             ) : filteredList.length === 0 ? (
                                 <tr>
-                                    <td colSpan={7} className="py-12">
+                                    <td colSpan={8} className="py-12">
                                         <div className="flex flex-col items-center justify-center text-center">
                                             <div className="w-16 h-16 bg-[#f8f5ff] rounded-2xl flex items-center justify-center text-[#6b25f3] mb-4">
                                                 <Briefcase size={32} />
@@ -227,6 +246,7 @@ export default function MesActifsPage() {
                                     const isActive = !a.dateFin || new Date(a.dateFin).getTime() > Date.now();
                                     const evalInfo = evalData[a.actif?.id];
                                     const critStyle = getCriticiteStyle(evalInfo?.criticite?.niveauRisque || null);
+                                    const riskStyle = getRisqueStyle(evalInfo?.risque?.niveauRisque || null);
                                     const confStyle = getConformiteStyle(evalInfo?.conformite?.niveauConformite || null);
 
                                     return (
@@ -276,7 +296,23 @@ export default function MesActifsPage() {
                                                 )}
                                             </td>
 
-                                            {/* Conformité */}
+                                            {/* Risque */}
+                                            <td className="py-4 px-6 text-center">
+                                                {evalInfo?.risque?.niveauRisque ? (
+                                                    <div className="flex flex-col items-center gap-1">
+                                                        <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wide ${riskStyle.bg} ${riskStyle.color} border ${riskStyle.border}`}>
+                                                            {evalInfo.risque.niveauRisque}
+                                                        </span>
+                                                        <span className="text-xs font-bold text-slate-400">{evalInfo.risque.scoreGlobal}</span>
+                                                    </div>
+                                                ) : (
+                                                    <span className="text-xs font-bold text-slate-300 uppercase">
+                                                        {evalInfo?.risque ? 'En cours' : 'Non evalue'}
+                                                    </span>
+                                                )}
+                                            </td>
+
+                                            {/* Conformite */}
                                             <td className="py-4 px-6 text-center">
                                                 {evalInfo?.conformite?.niveauConformite ? (
                                                     <div className="flex flex-col items-center gap-1">
@@ -306,13 +342,16 @@ export default function MesActifsPage() {
                                             {/* Actions */}
                                             <td className="py-4 px-6 text-right" onClick={(e) => e.stopPropagation()}>
                                                 <div className="flex items-center justify-end gap-1.5">
-                                                    <Link href={`/mes-actifs/${a.actif?.id}/criticite`} title="Criticité" className="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors">
+                                                    <Link href={`/mes-actifs/${a.actif?.id}/criticite`} title="Criticite" className="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors">
                                                         <AlertTriangle size={16} />
                                                     </Link>
-                                                    <Link href={`/mes-actifs/${a.actif?.id}/conformite`} title="Conformité" className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                                                    <Link href={`/mes-actifs/${a.actif?.id}/risque`} title="Risques" className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                                                        <ShieldAlert size={16} />
+                                                    </Link>
+                                                    <Link href={`/mes-actifs/${a.actif?.id}/conformite`} title="Conformite" className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
                                                         <ClipboardList size={16} />
                                                     </Link>
-                                                    <Link href={`/mes-actifs/${a.actif?.id}/conformite/mise-en-conformite`} title="Mise en conformité" className="p-2 text-slate-400 hover:text-[#6b25f3] hover:bg-[#f8f5ff] rounded-lg transition-colors">
+                                                    <Link href={`/mes-actifs/${a.actif?.id}/conformite/mise-en-conformite`} title="Mise en conformite" className="p-2 text-slate-400 hover:text-[#6b25f3] hover:bg-[#f8f5ff] rounded-lg transition-colors">
                                                         <Wrench size={16} />
                                                     </Link>
                                                 </div>
