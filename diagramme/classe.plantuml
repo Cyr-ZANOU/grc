@@ -151,6 +151,13 @@ class EchelleProbabilite {
   +description: String
 }
 
+class EchelleImpact {
+  +id: UUID
+  +nom: String
+  +valeur: Number
+  +description: String
+}
+
 class MenaceEchelleProbabilite {
   +id: UUID
   +description: String

@@ -51,6 +51,7 @@ import { NiveauDeConformiteQualificationConformiteModule } from './niveau-de-con
 import { CategorieMenaceModule } from './categorie-menace/categorie-menace.module';
 import { MenaceModule } from './menace/menace.module';
 import { EchelleProbabiliteModule } from './echelle-probabilite/echelle-probabilite.module';
+import { EchelleImpactModule } from './echelle-impact/echelle-impact.module';
 import { EvaluationRisqueModule } from './evaluation-risque/evaluation-risque.module';
 import { NoteRisqueModule } from './note-risque/note-risque.module';
 import { PlanTraitementModule } from './plan-traitement/plan-traitement.module';
@@ -108,6 +109,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     CategorieMenaceModule,
     MenaceModule,
     EchelleProbabiliteModule,
+    EchelleImpactModule,
     EvaluationRisqueModule,
     NoteRisqueModule,
     PlanTraitementModule,

@@ -54,7 +54,7 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
             const [menaceRes, echRes, nivRes, campRes, grilleRes] = await Promise.all([
                 fetch(`${apiUrl}/menace`),
                 fetch(`${apiUrl}/echelle-probabilite`),
-                fetch(`${apiUrl}/niveau-de-criticite`),
+                fetch(`${apiUrl}/echelle-impact`),
                 fetch(`${apiUrl}/campagne-evaluation`),
                 fetch(`${apiUrl}/menace-echelle-probabilite`),
             ]);

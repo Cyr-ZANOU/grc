@@ -165,6 +165,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             { href: "/categories-menace", label: "Categories" },
                             { href: "/menaces", label: "Menaces" },
                             { href: "/echelle-probabilite", label: "Probabilites" },
+                            { href: "/echelle-impact", label: "Impacts" },
                         ]} />
                     )}
                     {hasAnyPermission('REFERENTIEL_VIEW', 'EVAL_CONFORMITE_VIEW') && (

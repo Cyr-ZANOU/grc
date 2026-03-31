@@ -7,6 +7,19 @@ DO $$ BEGIN EXECUTE 'TRUNCATE TABLE menace_echelle_probabilite CASCADE'; EXCEPTI
 TRUNCATE TABLE menace CASCADE;
 DO $$ BEGIN EXECUTE 'TRUNCATE TABLE categorie_menace CASCADE'; EXCEPTION WHEN undefined_table THEN NULL; END $$;
 TRUNCATE TABLE echelle_probabilite CASCADE;
+-- Echelle d'impact
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'echelle_impact') THEN
+    DELETE FROM echelle_impact;
+    INSERT INTO echelle_impact (id, nom, valeur, description) VALUES
+      ('e1000000-a000-0000-0000-000000000001', 'Negligeable', 1, 'Impact minimal, aucune consequence significative sur les activites'),
+      ('e1000000-a000-0000-0000-000000000002', 'Mineur', 2, 'Impact limite, perturbation temporaire sans consequence durable'),
+      ('e1000000-a000-0000-0000-000000000003', 'Modere', 3, 'Impact notable, degradation partielle des services ou perte de donnees limitee'),
+      ('e1000000-a000-0000-0000-000000000004', 'Majeur', 4, 'Impact important, interruption de service prolongee ou perte de donnees significative'),
+      ('e1000000-a000-0000-0000-000000000005', 'Catastrophique', 5, 'Impact critique, compromission totale, pertes financieres majeures ou atteinte a la reputation');
+  END IF;
+END $$;
 
 -- Categories de menaces (table creee au redemarrage backend)
 DO $$
