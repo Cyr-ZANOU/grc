@@ -233,12 +233,20 @@ export default function EvaluerConformitePage({ params }: { params: Promise<{ as
                     )}
 
                     {evaluation?.statut === 'A_VALIDER' && (
-                        <button
-                            onClick={() => changeStatus('VALIDEE', "Valider définitivement cette évaluation ?")}
-                            className="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-2 transition-all shadow-lg shadow-green-500/20 active:scale-95"
-                        >
-                            <Check size={18} /> Valider l'évaluation
-                        </button>
+                        <>
+                            <button
+                                onClick={() => changeStatus('EN_COURS', "Annuler la soumission et reprendre l'évaluation ?")}
+                                className="bg-slate-400 hover:bg-slate-500 text-white px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-2 transition-all shadow-lg active:scale-95"
+                            >
+                                <Save size={18} /> Reprendre
+                            </button>
+                            <button
+                                onClick={() => changeStatus('VALIDEE', "Valider définitivement cette évaluation ?")}
+                                className="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-2 transition-all shadow-lg shadow-green-500/20 active:scale-95"
+                            >
+                                <Check size={18} /> Valider l'évaluation
+                            </button>
+                        </>
                     )}
 
                     {evaluation?.statut === 'VALIDEE' && (

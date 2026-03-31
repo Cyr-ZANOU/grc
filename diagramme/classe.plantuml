@@ -1,5 +1,20 @@
 @startuml
 
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+' =======================
+'        ORGANISATION
+' =======================
+
+class Organisation {
+  +id: UUID
+  +nom: String
+  +dateCreation: Date
+}
+
+Organisation "0..1" -- "0..*" Organisation : parent
+
 ' =======================
 '        ACTIFS
 ' =======================
@@ -11,8 +26,10 @@ class ActifInformationnel {
   +type: String
 }
 
+Organisation "1" -- "0..*" ActifInformationnel
+
 ' =======================
-'        UTILISATEURS
+'        UTILISATEURS & ACCES
 ' =======================
 
 class Utilisateur {
@@ -36,37 +53,13 @@ class Permission {
 class AffectationActif {
   +id: UUID
   +dateDebut: Date
-  +dateFin: Date  ' nullable
+  +dateFin: Date
 }
-
-
-Utilisateur "0..*" -- "1..*" Role
-Role "0..*" -- "0..*" Permission
 
 Utilisateur "1" -- "0..*" AffectationActif
 ActifInformationnel "1" -- "0..*" AffectationActif
 Role "1" -- "0..*" AffectationActif
-
-' =======================
-'        ENUMERATIONS
-' =======================
-
-' EnumStatutCampagne {
-'   EN_COURS
-'   TERMINEE
-'   ANNULEE
-' }
-
-' EnumStatutEvaluation {
-'   EN_COURS
-'   A_VALIDER
-'   VALIDEE
-' }
-
-' EnumStatutMiseEnConformite {
-'   EN_COURS
-'   TERMINEE
-' }
+Role "0..*" -- "0..*" Permission
 
 ' =======================
 '        CAMPAGNE
@@ -77,7 +70,7 @@ class CampagneEvaluation {
   +nom: String
   +dateDebut: Date
   +dateFin: Date
-  +statut: EnumStatutCampagne
+  +statut: StatutCampagne
 }
 
 ' =======================
@@ -87,7 +80,7 @@ class CampagneEvaluation {
 class Criticite {
   +id: UUID
   +nom: String
-  +coef: Float	
+  +coef: Float
 }
 
 class QualificationCriticite {
@@ -109,14 +102,19 @@ class NiveauDeCriticiteQualificationCriticite {
 
 class EvaluationCriticite {
   +id: UUID
-  +ordre: Number
   +dateEvaluation: Date
-  +statut: EnumStatutEvaluation
+  +statut: StatutEvaluation
+  +scoreDisponibilite: Float
+  +scoreIntegrite: Float
+  +scoreConfidentialite: Float
+  +scoreTracabilite: Float
+  +scoreGlobal: Float
+  +niveauRisque: String
 }
 
 class NoteCriticite {
   +id: UUID
-  +valeur: number
+  +valeur: Number
   +dateNote: Date
 }
 
@@ -129,6 +127,78 @@ NiveauDeCriticiteQualificationCriticite "0..*" -- "1" NiveauDeCriticite
 Criticite "1" -- "0..*" QualificationCriticite
 
 ' =======================
+'        RISQUES
+' =======================
+
+class CategorieMenace {
+  +id: UUID
+  +nom: String
+  +description: String
+  +couleur: String
+}
+
+class Menace {
+  +id: UUID
+  +nom: String
+  +categorie: String
+  +description: String
+}
+
+class EchelleProbabilite {
+  +id: UUID
+  +nom: String
+  +valeur: Number
+  +description: String
+}
+
+class MenaceEchelleProbabilite {
+  +id: UUID
+  +description: String
+}
+
+class EvaluationRisque {
+  +id: UUID
+  +dateEvaluation: Date
+  +statut: StatutEvaluation
+  +scoreGlobal: Float
+  +niveauRisque: String
+  +nombreRisquesCritiques: Int
+  +nombreRisquesEleves: Int
+  +nombreRisquesModeres: Int
+  +nombreRisquesFaibles: Int
+}
+
+class NoteRisque {
+  +id: UUID
+  +probabilite: Float
+  +impact: Float
+  +niveauRisque: Float
+  +niveauRisqueLabel: String
+  +commentaire: String
+  +dateNote: Date
+}
+
+class PlanTraitement {
+  +id: UUID
+  +typeTraitement: TypeTraitementRisque
+  +description: String
+  +responsable: String
+  +dateCible: Date
+  +dateRealisation: Date
+  +statut: StatutTraitementRisque
+  +risqueResiduel: Float
+}
+
+CategorieMenace "1" -- "0..*" Menace
+MenaceEchelleProbabilite "0..*" -- "1" Menace
+MenaceEchelleProbabilite "0..*" -- "1" EchelleProbabilite
+CampagneEvaluation "1" -- "0..*" EvaluationRisque
+ActifInformationnel "1" -- "0..*" EvaluationRisque
+EvaluationRisque "1" -- "0..*" NoteRisque
+NoteRisque "0..*" -- "1" Menace
+NoteRisque "1" -- "0..*" PlanTraitement
+
+' =======================
 '        CONFORMITE
 ' =======================
 
@@ -138,16 +208,21 @@ class Conformite {
   +code: String
 }
 
+class MesureDeConformite {
+  +id: UUID
+  +name: String
+  +description: String
+}
+
+class EtapeMesureDeConformite {
+  +id: UUID
+  +name: String
+  +description: String
+}
+
 class QualificationConformite {
   +id: UUID
   +questions: String
-}
-
-class EvaluationConformite {
-  +id: UUID
-  +ordre: Number
-  +dateEvaluation: Date
-  +statut: EnumStatutEvaluation
 }
 
 class NiveauConformite {
@@ -161,73 +236,149 @@ class NiveauDeConformiteQualificationConformite {
   +description: String
 }
 
+class EvaluationConformite {
+  +id: UUID
+  +dateEvaluation: Date
+  +statut: StatutEvaluation
+  +scoreGlobal: Float
+  +tauxConformite: Float
+  +niveauConformite: String
+}
+
 class NoteConformite {
   +id: UUID
   +valeur: Number
   +dateNote: Date
 }
 
-class MesureDeConformite {
-  +id: UUID
-  +name: String
-  +description: String
-}
-
-
-class EtapeMesureDeConformite {
-  +id: UUID
-  +name: String
-  +description: String
-}
-
 class MiseEnConformite {
   +id: UUID
-  +description : String
+  +description: String
   +dateCible: Date
   +dateRealisation: Date
-  +statut: EnumStatutMiseEnConformite
+  +statut: StatutMiseEnConformite
 }
-
 
 class EtapeMiseEnConformite {
   +id: UUID
-  +description : String
+  +description: String
   +dateCible: Date
   +dateRealisation: Date
   +ordre: Number
   +preuve: String
-  +statut: EnumStatutMiseEnConformite
+  +statut: StatutMiseEnConformite
 }
-EtapeMiseEnConformite "0..*" -- "1" MiseEnConformite
-
 
 CampagneEvaluation "1" -- "0..*" EvaluationConformite
 ActifInformationnel "1" -- "0..*" EvaluationConformite
 EvaluationConformite "1" -- "0..*" NoteConformite
+NoteConformite "0..*" -- "1" NiveauDeConformiteQualificationConformite
+NiveauDeConformiteQualificationConformite "0..*" -- "1" QualificationConformite
+NiveauDeConformiteQualificationConformite "0..*" -- "1" NiveauConformite
 MesureDeConformite "0..*" -- "1" Conformite
 MesureDeConformite "1" -- "0..*" QualificationConformite
 MesureDeConformite "1" -- "0..*" EtapeMesureDeConformite
-NiveauDeConformiteQualificationConformite "0..*" -- "1" QualificationConformite
-NiveauDeConformiteQualificationConformite "0..*" -- "1" NiveauConformite
-NoteConformite "0..*" -- "1" NiveauDeConformiteQualificationConformite
-EtapeMiseEnConformite "0..*" -- "1" EtapeMesureDeConformite
 MiseEnConformite "0..*" -- "1" ActifInformationnel
 MiseEnConformite "0..*" -- "1" MesureDeConformite
+EtapeMiseEnConformite "0..*" -- "1" MiseEnConformite
+EtapeMiseEnConformite "0..*" -- "1" EtapeMesureDeConformite
+
 ' =======================
-'        ORGANISATION
+'        INCIDENTS
 ' =======================
 
-class Organisation {
+class Incident {
   +id: UUID
-  +nom: String
-  +dateCreation: Date
+  +titre: String
+  +description: String
+  +categorie: String
+  +severite: SeveriteIncident
+  +statut: StatutIncident
+  +dateDeclaration: Date
+  +dateDetection: Date
+  +dateResolution: Date
+  +dateCloture: Date
+  +declarePar: String
+  +responsable: String
+  +impact: String
+  +actionImmediate: String
+  +causeRacine: String
+  +leconsTirees: String
 }
 
-Organisation "1" -- "0..*" ActifInformationnel
-Organisation "1" -- "0..*" Utilisateur
-Organisation "1" -- "0..*" CampagneEvaluation
+class ActionIncident {
+  +id: UUID
+  +description: String
+  +type: TypeAction
+  +responsable: String
+  +dateCible: Date
+  +dateRealisation: Date
+  +statut: StatutAction
+  +commentaire: String
+}
 
-Organisation "0..1" -- "0..*" Organisation :
+ActifInformationnel "0..1" -- "0..*" Incident
+Menace "0..1" -- "0..*" Incident
+Incident "1" -- "0..*" ActionIncident
 
+' =======================
+'        DOCUMENTS
+' =======================
+
+class Document {
+  +id: UUID
+  +nom: String
+  +description: String
+  +fichier: String
+  +mimeType: String
+  +taille: Int
+  +categorie: CategorieDocument
+  +dateUpload: Date
+  +uploadePar: String
+}
+
+ActifInformationnel "0..1" -- "0..*" Document
+
+' =======================
+'        NOTIFICATIONS
+' =======================
+
+class Notification {
+  +id: UUID
+  +type: TypeNotification
+  +titre: String
+  +message: String
+  +lue: Boolean
+  +dateCreation: Date
+  +lien: String
+  +severite: SeveriteNotification
+}
+
+' =======================
+'        VALIDATION / APPROBATION
+' =======================
+
+class CommentaireValidation {
+  +id: UUID
+  +entiteType: String
+  +entiteId: String
+  +action: ActionValidation
+  +commentaire: String
+  +auteur: String
+  +dateAction: Date
+}
+
+' =======================
+'        AUDIT
+' =======================
+
+class AuditLog <<MongoDB>> {
+  +entityName: String
+  +action: String
+  +userName: String
+  +before: JSON
+  +after: JSON
+  +timestamp: Date
+}
 
 @enduml

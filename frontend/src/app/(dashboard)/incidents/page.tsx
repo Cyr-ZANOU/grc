@@ -23,6 +23,7 @@ export default function IncidentsPage() {
     const [incidents, setIncidents] = useState<Incident[]>([]);
     const [actifs, setActifs] = useState<any[]>([]);
     const [menaces, setMenaces] = useState<any[]>([]);
+    const [utilisateurs, setUtilisateurs] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState("");
     const [filterStatut, setFilterStatut] = useState("");
@@ -38,14 +39,16 @@ export default function IncidentsPage() {
     const fetchData = async () => {
         try {
             const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1002";
-            const [incRes, actRes, menRes] = await Promise.all([
+            const [incRes, actRes, menRes, usrRes] = await Promise.all([
                 fetch(`${apiUrl}/incident`),
                 fetch(`${apiUrl}/actif-informationnel`),
                 fetch(`${apiUrl}/menace`),
+                fetch(`${apiUrl}/utilisateur`),
             ]);
             if (incRes.ok) setIncidents(await incRes.json());
             if (actRes.ok) setActifs(await actRes.json());
             if (menRes.ok) setMenaces(await menRes.json());
+            if (usrRes.ok) setUtilisateurs(await usrRes.json());
         } catch (error) { console.error("Erreur:", error); } finally { setLoading(false); }
     };
 
@@ -309,7 +312,10 @@ export default function IncidentsPage() {
 
                                 <div className="space-y-1.5">
                                     <label className="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1">Responsable traitement</label>
-                                    <input type="text" value={formData.responsable} onChange={(e) => setFormData({ ...formData, responsable: e.target.value })} placeholder="Nom du responsable" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6b25f3]/20 transition-all placeholder:text-slate-400" />
+                                    <select value={formData.responsable} onChange={(e) => setFormData({ ...formData, responsable: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6b25f3]/20 transition-all border-r-[16px] border-r-transparent">
+                                        <option value="">Selectionner un responsable...</option>
+                                        {utilisateurs.map(u => <option key={u.id} value={u.email}>{u.email} ({u.npi})</option>)}
+                                    </select>
                                 </div>
 
                                 <div className="md:col-span-2 space-y-1.5">
