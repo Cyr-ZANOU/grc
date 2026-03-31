@@ -313,22 +313,18 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
                                                     );
                                                 })}
 
-                                                {/* Impact par menace */}
+                                                {/* Impact par menace - select */}
                                                 <td className="py-3 px-3">
-                                                    <div className="flex flex-col items-center gap-1">
-                                                        {niveauxImpact.map(niv => {
-                                                            const isImpactSelected = sel.impact === niv.valeur;
-                                                            return (
-                                                                <button key={niv.id}
-                                                                    onClick={() => { if (!isReadOnly) handleSelectImpact(menace.id, niv.valeur); }}
-                                                                    disabled={!!isReadOnly}
-                                                                    className={`w-full px-2 py-1 rounded-lg text-[10px] font-bold transition-all text-center ${isImpactSelected ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'} disabled:opacity-60`}
-                                                                    title={niv.nom}>
-                                                                    {niv.nom}
-                                                                </button>
-                                                            );
-                                                        })}
-                                                    </div>
+                                                    <select
+                                                        value={sel.impact}
+                                                        onChange={(e) => handleSelectImpact(menace.id, parseFloat(e.target.value))}
+                                                        disabled={!!isReadOnly}
+                                                        className={`w-full px-2 py-2 border rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#6b25f3]/20 transition-all disabled:opacity-60 border-r-[12px] border-r-transparent ${sel.impact > 0 ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-slate-50 border-slate-200 text-slate-500'}`}>
+                                                        <option value={0}>Selectionner...</option>
+                                                        {niveauxImpact.map(niv => (
+                                                            <option key={niv.id} value={niv.valeur}>{niv.nom} ({niv.valeur})</option>
+                                                        ))}
+                                                    </select>
                                                 </td>
                                             </tr>
                                         );
