@@ -18,6 +18,12 @@ interface EchelleProbabilite {
     valeur: number;
 }
 
+interface NiveauImpact {
+    id: string;
+    nom: string;
+    valeur: number;
+}
+
 interface MenaceEchelle {
     id: string;
     description: string;
@@ -31,6 +37,7 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
 
     const [menaces, setMenaces] = useState<Menace[]>([]);
     const [echelles, setEchelles] = useState<EchelleProbabilite[]>([]);
+    const [niveauxImpact, setNiveauxImpact] = useState<NiveauImpact[]>([]);
     const [grilleElements, setGrilleElements] = useState<MenaceEchelle[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -38,19 +45,17 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
     const [evaluation, setEvaluation] = useState<any>(null);
     const [savingStatus, setSavingStatus] = useState<string>("");
 
-    // menaceId -> { probabilite (valeur), impact (valeur), commentaire }
-    const [selections, setSelections] = useState<Record<string, { probabilite: number; impact: number; commentaire: string }>>({});
-
-    const [criticiteEval, setCriticiteEval] = useState<any>(null);
+    // menaceId -> { probabilite, impact }
+    const [selections, setSelections] = useState<Record<string, { probabilite: number; impact: number }>>({});
 
     const fetchData = async () => {
         try {
             const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1002";
-            const [menaceRes, echRes, campRes, critRes, grilleRes] = await Promise.all([
+            const [menaceRes, echRes, nivRes, campRes, grilleRes] = await Promise.all([
                 fetch(`${apiUrl}/menace`),
                 fetch(`${apiUrl}/echelle-probabilite`),
+                fetch(`${apiUrl}/niveau-de-criticite`),
                 fetch(`${apiUrl}/campagne-evaluation`),
-                fetch(`${apiUrl}/evaluation-criticite/actif/${assetId}`),
                 fetch(`${apiUrl}/menace-echelle-probabilite`),
             ]);
 
@@ -59,13 +64,11 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
                 const data = await echRes.json();
                 setEchelles(data.sort((a: EchelleProbabilite, b: EchelleProbabilite) => a.valeur - b.valeur));
             }
-            if (grilleRes.ok) setGrilleElements(await grilleRes.json());
-
-            if (critRes.ok) {
-                const critEvals = await critRes.json();
-                const validatedCrit = critEvals.find((e: any) => e.statut === 'VALIDEE');
-                if (validatedCrit) setCriticiteEval(validatedCrit);
+            if (nivRes.ok) {
+                const data = await nivRes.json();
+                setNiveauxImpact(data.sort((a: NiveauImpact, b: NiveauImpact) => a.valeur - b.valeur));
             }
+            if (grilleRes.ok) setGrilleElements(await grilleRes.json());
 
             let currentCampaign = null;
             if (campRes.ok) {
@@ -87,7 +90,7 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
                             const initial: Record<string, any> = {};
                             notes.forEach((n: any) => {
                                 if (n.menaceId) {
-                                    initial[n.menaceId] = { probabilite: n.probabilite || 0, impact: n.impact || 0, commentaire: n.commentaire || "" };
+                                    initial[n.menaceId] = { probabilite: n.probabilite || 0, impact: n.impact || 0 };
                                 }
                             });
                             setSelections(initial);
@@ -100,31 +103,40 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
 
     useEffect(() => { fetchData(); }, []);
 
-    const getDefaultImpact = (): number => {
-        if (criticiteEval?.scoreGlobal) return Math.round(criticiteEval.scoreGlobal);
-        return 0;
-    };
-
     const handleSelectProbabilite = async (menaceId: string, probValeur: number) => {
         if (!activeCampaign) { alert("Aucune campagne en cours."); return; }
         if (evaluation && evaluation.statut !== 'EN_COURS') return;
 
-        const current = selections[menaceId] || { probabilite: 0, impact: getDefaultImpact(), commentaire: "" };
-        const impact = current.impact > 0 ? current.impact : getDefaultImpact() || 1;
-        const newSel = { ...current, probabilite: probValeur, impact };
+        const current = selections[menaceId] || { probabilite: 0, impact: 0 };
+        const newSel = { ...current, probabilite: probValeur };
         setSelections(prev => ({ ...prev, [menaceId]: newSel }));
 
-        await saveNote(menaceId, newSel.probabilite, newSel.impact, newSel.commentaire);
+        // Save only if both values are set
+        if (newSel.impact > 0) {
+            await saveNote(menaceId, newSel.probabilite, newSel.impact);
+        }
     };
 
-    const saveNote = async (menaceId: string, probabilite: number, impact: number, commentaire: string) => {
+    const handleSelectImpact = async (menaceId: string, impactValeur: number) => {
+        if (!activeCampaign || (evaluation && evaluation.statut !== 'EN_COURS')) return;
+
+        const current = selections[menaceId] || { probabilite: 0, impact: 0 };
+        const newSel = { ...current, impact: impactValeur };
+        setSelections(prev => ({ ...prev, [menaceId]: newSel }));
+
+        if (newSel.probabilite > 0) {
+            await saveNote(menaceId, newSel.probabilite, newSel.impact);
+        }
+    };
+
+    const saveNote = async (menaceId: string, probabilite: number, impact: number) => {
         setSavingStatus("Enregistrement...");
         try {
             const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1002";
             const res = await fetch(`${apiUrl}/evaluation-risque/save-note`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ actifId: assetId, campagneId: activeCampaign.id, menaceId, probabilite, impact, commentaire }),
+                body: JSON.stringify({ actifId: assetId, campagneId: activeCampaign.id, menaceId, probabilite, impact }),
             });
             if (res.ok) {
                 const updatedEval = await res.json();
@@ -154,16 +166,11 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
         return grilleElements.find(e => e.menace?.id === menaceId && e.echelleProbabilite?.id === echelleId);
     };
 
-    const completedCount = Object.keys(selections).filter(k => selections[k].probabilite > 0).length;
+    // Completed = both probabilite AND impact selected
+    const completedCount = Object.keys(selections).filter(k => selections[k].probabilite > 0 && selections[k].impact > 0).length;
     const isReadOnly = evaluation && evaluation.statut !== 'EN_COURS';
 
-    const categorieColors: Record<string, { dot: string }> = {
-        "Cyberattaque": { dot: "bg-red-500" }, "Erreur humaine": { dot: "bg-amber-500" },
-        "Panne technique": { dot: "bg-blue-500" }, "Catastrophe naturelle": { dot: "bg-emerald-500" },
-        "Malveillance interne": { dot: "bg-purple-500" },
-    };
-
-    const getCatColor = (m: Menace) => m.categorieMenace?.couleur || categorieColors[m.categorie]?.dot || "bg-slate-400";
+    const getCatColor = (m: Menace) => m.categorieMenace?.couleur || ({ "Cyberattaque": "bg-red-500", "Erreur humaine": "bg-amber-500", "Panne technique": "bg-blue-500", "Catastrophe naturelle": "bg-emerald-500", "Malveillance interne": "bg-purple-500" }[m.categorie] || "bg-slate-400");
     const getCatName = (m: Menace) => m.categorieMenace?.nom || m.categorie || "Autres";
 
     const menacesByCategorie = menaces.reduce((acc, m) => {
@@ -180,7 +187,7 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
                     <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Evaluation des Risques</h2>
                     <p className="text-sm font-medium text-slate-500 mt-1">
                         {isReadOnly ? "Cette evaluation est en mode lecture seule."
-                            : "Selectionnez la probabilite et l'impact pour chaque menace. Vos choix sont enregistres automatiquement."}
+                            : "Pour chaque menace, selectionnez la probabilite (clic sur la grille) puis l'impact. Le score sera calcule a la validation."}
                     </p>
                 </div>
 
@@ -240,7 +247,7 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
                                 <Check size={16} /> Pret pour soumission
                             </div>
                         ) : (
-                            <div className="text-xs font-bold text-slate-400 italic">Completez toutes les menaces pour debloquer la validation</div>
+                            <div className="text-xs font-bold text-slate-400 italic">Completez probabilite + impact pour chaque menace</div>
                         )}
                     </div>
                     <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
@@ -265,18 +272,19 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
                                 <thead>
                                     <tr className="bg-slate-50/50 border-b border-slate-100">
                                         <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider">#</th>
-                                        <th className="py-4 px-6 text-xs font-extrabold text-slate-800 w-[15%]">Menace</th>
-                                        <th className="py-4 px-6 text-xs font-extrabold text-slate-800 w-[15%]">Description</th>
+                                        <th className="py-4 px-6 text-xs font-extrabold text-slate-800 w-[12%]">Menace</th>
+                                        <th className="py-4 px-6 text-xs font-extrabold text-slate-800 w-[12%]">Description</th>
                                         {echelles.map((ech) => (
-                                            <th key={ech.id} className="py-4 px-4 text-xs font-extrabold text-slate-800 whitespace-nowrap text-center">
+                                            <th key={ech.id} className="py-4 px-3 text-xs font-extrabold text-slate-800 whitespace-nowrap text-center">
                                                 {ech.nom}
                                             </th>
                                         ))}
+                                        <th className="py-4 px-3 text-xs font-extrabold text-amber-600 text-center whitespace-nowrap">Impact</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-50">
                                     {catMenaces.map((menace, idx) => {
-                                        const sel = selections[menace.id] || { probabilite: 0, impact: getDefaultImpact(), commentaire: "" };
+                                        const sel = selections[menace.id] || { probabilite: 0, impact: 0 };
 
                                         return (
                                             <tr key={menace.id} className="hover:bg-slate-50/30 transition-colors group">
@@ -284,14 +292,14 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
                                                 <td className="py-4 px-6 text-sm font-medium text-slate-700 leading-snug">{menace.nom}</td>
                                                 <td className="py-4 px-6 text-sm text-slate-500 leading-snug">{menace.description || "-"}</td>
 
-                                                {/* Colonnes probabilite - selection par clic comme criticite */}
+                                                {/* Probabilite - selection par clic */}
                                                 {echelles.map((ech) => {
                                                     const isSelected = sel.probabilite === ech.valeur;
                                                     const cellContent = getCellContent(menace.id, ech.id);
 
                                                     return (
                                                         <td key={ech.id}
-                                                            className={`py-3 px-4 relative transition-all duration-200 border-x border-transparent ${isReadOnly ? 'cursor-default opacity-80' : 'cursor-pointer hover:border-slate-100'} ${isSelected ? 'bg-indigo-50/50 border-indigo-100' : ''}`}
+                                                            className={`py-3 px-3 relative transition-all duration-200 border-x border-transparent ${isReadOnly ? 'cursor-default opacity-80' : 'cursor-pointer hover:border-slate-100'} ${isSelected ? 'bg-indigo-50/50 border-indigo-100' : ''}`}
                                                             onClick={() => { if (!isReadOnly) handleSelectProbabilite(menace.id, ech.valeur); }}>
                                                             <div className="min-h-[50px] flex flex-col items-center justify-center p-1 rounded-xl text-center">
                                                                 <span className={`text-xs font-medium leading-relaxed mb-1.5 ${isSelected ? 'text-indigo-900' : 'text-slate-500'}`}>
@@ -305,6 +313,23 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
                                                     );
                                                 })}
 
+                                                {/* Impact par menace */}
+                                                <td className="py-3 px-3">
+                                                    <div className="flex flex-col items-center gap-1">
+                                                        {niveauxImpact.map(niv => {
+                                                            const isImpactSelected = sel.impact === niv.valeur;
+                                                            return (
+                                                                <button key={niv.id}
+                                                                    onClick={() => { if (!isReadOnly) handleSelectImpact(menace.id, niv.valeur); }}
+                                                                    disabled={!!isReadOnly}
+                                                                    className={`w-full px-2 py-1 rounded-lg text-[10px] font-bold transition-all text-center ${isImpactSelected ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'} disabled:opacity-60`}
+                                                                    title={niv.nom}>
+                                                                    {niv.nom}
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                </td>
                                             </tr>
                                         );
                                     })}
