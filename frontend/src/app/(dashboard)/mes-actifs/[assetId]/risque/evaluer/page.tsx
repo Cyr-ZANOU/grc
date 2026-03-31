@@ -103,40 +103,20 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
 
     useEffect(() => { fetchData(); }, []);
 
-    const handleSelectProbabilite = async (menaceId: string, probValeur: number) => {
+    // When user selects an impact in a probability column, we know both values
+    const handleCellSelect = async (menaceId: string, probValeur: number, impactValeur: number) => {
         if (!activeCampaign) { alert("Aucune campagne en cours."); return; }
         if (evaluation && evaluation.statut !== 'EN_COURS') return;
 
-        const current = selections[menaceId] || { probabilite: 0, impact: 0 };
-        const newSel = { ...current, probabilite: probValeur };
-        setSelections(prev => ({ ...prev, [menaceId]: newSel }));
+        setSelections(prev => ({ ...prev, [menaceId]: { probabilite: probValeur, impact: impactValeur } }));
 
-        // Save only if both values are set
-        if (newSel.impact > 0) {
-            await saveNote(menaceId, newSel.probabilite, newSel.impact);
-        }
-    };
-
-    const handleSelectImpact = async (menaceId: string, impactValeur: number) => {
-        if (!activeCampaign || (evaluation && evaluation.statut !== 'EN_COURS')) return;
-
-        const current = selections[menaceId] || { probabilite: 0, impact: 0 };
-        const newSel = { ...current, impact: impactValeur };
-        setSelections(prev => ({ ...prev, [menaceId]: newSel }));
-
-        if (newSel.probabilite > 0) {
-            await saveNote(menaceId, newSel.probabilite, newSel.impact);
-        }
-    };
-
-    const saveNote = async (menaceId: string, probabilite: number, impact: number) => {
         setSavingStatus("Enregistrement...");
         try {
             const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1002";
             const res = await fetch(`${apiUrl}/evaluation-risque/save-note`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ actifId: assetId, campagneId: activeCampaign.id, menaceId, probabilite, impact }),
+                body: JSON.stringify({ actifId: assetId, campagneId: activeCampaign.id, menaceId, probabilite: probValeur, impact: impactValeur }),
             });
             if (res.ok) {
                 const updatedEval = await res.json();
@@ -166,7 +146,6 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
         return grilleElements.find(e => e.menace?.id === menaceId && e.echelleProbabilite?.id === echelleId);
     };
 
-    // Completed = both probabilite AND impact selected
     const completedCount = Object.keys(selections).filter(k => selections[k].probabilite > 0 && selections[k].impact > 0).length;
     const isReadOnly = evaluation && evaluation.statut !== 'EN_COURS';
 
@@ -187,7 +166,7 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
                     <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Evaluation des Risques</h2>
                     <p className="text-sm font-medium text-slate-500 mt-1">
                         {isReadOnly ? "Cette evaluation est en mode lecture seule."
-                            : "Pour chaque menace, selectionnez la probabilite (clic sur la grille) puis l'impact. Le score sera calcule a la validation."}
+                            : "Pour chaque menace, selectionnez l'impact dans la colonne de probabilite correspondante."}
                     </p>
                 </div>
 
@@ -247,7 +226,7 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
                                 <Check size={16} /> Pret pour soumission
                             </div>
                         ) : (
-                            <div className="text-xs font-bold text-slate-400 italic">Completez probabilite + impact pour chaque menace</div>
+                            <div className="text-xs font-bold text-slate-400 italic">Selectionnez l'impact dans la colonne de probabilite pour chaque menace</div>
                         )}
                     </div>
                     <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
@@ -272,14 +251,13 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
                                 <thead>
                                     <tr className="bg-slate-50/50 border-b border-slate-100">
                                         <th className="py-4 px-6 text-xs font-extrabold text-slate-400 tracking-wider">#</th>
-                                        <th className="py-4 px-6 text-xs font-extrabold text-slate-800 w-[12%]">Menace</th>
-                                        <th className="py-4 px-6 text-xs font-extrabold text-slate-800 w-[12%]">Description</th>
+                                        <th className="py-4 px-6 text-xs font-extrabold text-slate-800 w-[15%]">Menace</th>
+                                        <th className="py-4 px-6 text-xs font-extrabold text-slate-800 w-[20%]">Description / Objectif</th>
                                         {echelles.map((ech) => (
-                                            <th key={ech.id} className="py-4 px-3 text-xs font-extrabold text-slate-800 whitespace-nowrap text-center">
+                                            <th key={ech.id} className="py-4 px-4 text-xs font-extrabold text-slate-800 whitespace-nowrap text-center">
                                                 {ech.nom}
                                             </th>
                                         ))}
-                                        <th className="py-4 px-3 text-xs font-extrabold text-amber-600 text-center whitespace-nowrap">Impact</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-50">
@@ -292,40 +270,38 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
                                                 <td className="py-4 px-6 text-sm font-medium text-slate-700 leading-snug">{menace.nom}</td>
                                                 <td className="py-4 px-6 text-sm text-slate-500 leading-snug">{menace.description || "-"}</td>
 
-                                                {/* Probabilite - selection par clic */}
                                                 {echelles.map((ech) => {
-                                                    const isSelected = sel.probabilite === ech.valeur;
                                                     const cellContent = getCellContent(menace.id, ech.id);
+                                                    const isThisColumn = sel.probabilite === ech.valeur && sel.impact > 0;
 
                                                     return (
                                                         <td key={ech.id}
-                                                            className={`py-3 px-3 relative transition-all duration-200 border-x border-transparent ${isReadOnly ? 'cursor-default opacity-80' : 'cursor-pointer hover:border-slate-100'} ${isSelected ? 'bg-indigo-50/50 border-indigo-100' : ''}`}
-                                                            onClick={() => { if (!isReadOnly) handleSelectProbabilite(menace.id, ech.valeur); }}>
-                                                            <div className="min-h-[50px] flex flex-col items-center justify-center p-1 rounded-xl text-center">
-                                                                <span className={`text-xs font-medium leading-relaxed mb-1.5 ${isSelected ? 'text-indigo-900' : 'text-slate-500'}`}>
-                                                                    {cellContent?.description || "-"}
-                                                                </span>
-                                                                <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${isSelected ? 'bg-indigo-500 border-indigo-500' : 'border-slate-200 group-hover:border-indigo-300'}`}>
-                                                                    {isSelected && <Check size={12} className="text-white" />}
-                                                                </div>
+                                                            className={`py-3 px-3 transition-all duration-200 ${isThisColumn ? 'bg-indigo-50/60' : ''}`}>
+                                                            <div className="min-h-[60px] flex flex-col items-center justify-center gap-1.5">
+                                                                {cellContent?.description && (
+                                                                    <span className={`text-[10px] font-medium leading-tight text-center ${isThisColumn ? 'text-indigo-800' : 'text-slate-400'}`}>
+                                                                        {cellContent.description}
+                                                                    </span>
+                                                                )}
+                                                                <select
+                                                                    value={isThisColumn ? sel.impact : 0}
+                                                                    onChange={(e) => {
+                                                                        const impactVal = parseFloat(e.target.value);
+                                                                        if (impactVal > 0) {
+                                                                            handleCellSelect(menace.id, ech.valeur, impactVal);
+                                                                        }
+                                                                    }}
+                                                                    disabled={!!isReadOnly}
+                                                                    className={`w-full px-1.5 py-1.5 border rounded-lg text-[11px] font-bold focus:outline-none focus:ring-2 focus:ring-[#6b25f3]/20 transition-all disabled:opacity-60 ${isThisColumn ? 'bg-indigo-100 border-indigo-300 text-indigo-800' : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'}`}>
+                                                                    <option value={0}>-</option>
+                                                                    {niveauxImpact.map(niv => (
+                                                                        <option key={niv.id} value={niv.valeur}>{niv.nom}</option>
+                                                                    ))}
+                                                                </select>
                                                             </div>
                                                         </td>
                                                     );
                                                 })}
-
-                                                {/* Impact par menace - select */}
-                                                <td className="py-3 px-3">
-                                                    <select
-                                                        value={sel.impact}
-                                                        onChange={(e) => handleSelectImpact(menace.id, parseFloat(e.target.value))}
-                                                        disabled={!!isReadOnly}
-                                                        className={`w-full px-2 py-2 border rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#6b25f3]/20 transition-all disabled:opacity-60 border-r-[12px] border-r-transparent ${sel.impact > 0 ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-slate-50 border-slate-200 text-slate-500'}`}>
-                                                        <option value={0}>Selectionner...</option>
-                                                        {niveauxImpact.map(niv => (
-                                                            <option key={niv.id} value={niv.valeur}>{niv.nom} ({niv.valeur})</option>
-                                                        ))}
-                                                    </select>
-                                                </td>
                                             </tr>
                                         );
                                     })}
