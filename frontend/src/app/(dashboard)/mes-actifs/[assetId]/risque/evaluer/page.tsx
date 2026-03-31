@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Check, Save } from "lucide-react";
+import { Check, Save, HelpCircle } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 interface Menace {
@@ -163,7 +164,12 @@ export default function EvaluerRisquePage({ params }: { params: Promise<{ assetI
         <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-8 pb-10">
             <div className="flex justify-between items-center">
                 <div>
-                    <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Evaluation des Risques</h2>
+                    <div className="flex items-center gap-3">
+                        <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Evaluation des Risques</h2>
+                        <Link href="/guide-risque" className="p-1.5 text-slate-400 hover:text-[#6b25f3] hover:bg-indigo-50 rounded-lg transition-colors" title="Guide des risques">
+                            <HelpCircle size={20} />
+                        </Link>
+                    </div>
                     <p className="text-sm font-medium text-slate-500 mt-1">
                         {isReadOnly ? "Cette evaluation est en mode lecture seule."
                             : "Pour chaque menace, selectionnez l'impact dans la colonne de probabilite correspondante."}

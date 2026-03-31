@@ -153,6 +153,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
                     {hasAnyPermission('REFERENTIEL_VIEW', 'EVAL_CRITICITE_VIEW') && (
                         <NavSection icon={Activity} label="Criticite" menuKey="criticite" children={[
+                            { href: "/guide-criticite", label: "Guide" },
                             { href: "/grille-criticite", label: "Grille" },
                             { href: "/criticites", label: "Dimensions" },
                             { href: "/qualification-criticite", label: "Qualifications" },
@@ -161,6 +162,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     )}
                     {hasAnyPermission('REF_RISQUE_VIEW', 'EVAL_RISQUE_VIEW') && (
                         <NavSection icon={ShieldAlert} label="Risques" menuKey="risques" children={[
+                            { href: "/guide-risque", label: "Guide" },
                             { href: "/grille-risque", label: "Grille" },
                             { href: "/categories-menace", label: "Categories" },
                             { href: "/menaces", label: "Menaces" },
@@ -170,6 +172,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     )}
                     {hasAnyPermission('REFERENTIEL_VIEW', 'EVAL_CONFORMITE_VIEW') && (
                         <NavSection icon={ClipboardCheck} label="Conformite" menuKey="conformite" children={[
+                            { href: "/guide-conformite", label: "Guide" },
                             { href: "/grille-conformite", label: "Grille" },
                             { href: "/niveau-conformite", label: "Niveaux" },
                             { href: "/conformites", label: "Standards" },

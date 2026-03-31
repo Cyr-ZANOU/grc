@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Check, Save, ClipboardCheck, Plus } from "lucide-react";
+import { Check, Save, ClipboardCheck, Plus, HelpCircle } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 interface Conformite {
@@ -206,7 +207,12 @@ export default function EvaluerConformitePage({ params }: { params: Promise<{ as
         <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-8 pb-10">
             <div className="flex justify-between items-center">
                 <div>
-                    <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Évaluation de la Conformité</h2>
+                    <div className="flex items-center gap-3">
+                        <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Evaluation de la Conformite</h2>
+                        <Link href="/guide-conformite" className="p-1.5 text-slate-400 hover:text-[#6b25f3] hover:bg-indigo-50 rounded-lg transition-colors" title="Guide de la conformite">
+                            <HelpCircle size={20} />
+                        </Link>
+                    </div>
                     <p className="text-sm font-medium text-slate-500 mt-1">
                         {evaluation && evaluation.statut !== 'EN_COURS' ?
                             "Cette évaluation est en mode lecture seule car elle n'est plus en cours."
