@@ -1,25 +1,25 @@
-version: '3.8'
-
 services:
   grc-frontend:
-    image: node:20-alpine
+    image: node:20
     working_dir: /app
     volumes:
       - ./frontend:/app
+      - /app/node_modules
     ports:
       - "1001:1001"
     environment:
       - PORT=1001
       - NEXT_PUBLIC_API_URL=http://localhost:1002
-    command: npm run dev
+    command: npm run dev -- --hostname 0.0.0.0 --port 1001
     depends_on:
       - grc-backend
 
   grc-backend:
-    image: node:20-alpine
+    image: node:20
     working_dir: /app
     volumes:
       - ./backend:/app
+      - /app/node_modules
     ports:
       - "1002:1002"
     environment:

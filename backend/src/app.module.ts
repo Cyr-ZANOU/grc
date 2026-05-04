@@ -73,7 +73,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     ScheduleModule.forRoot(),
     TypeOrmModule.forRoot({
       type: 'postgres',
-      url: process.env.DATABASE_URL || 'postgresql://grc_user:grc_password@localhost:5432/grc_db',
+      url: process.env.DATABASE_URL || 'postgresql://grc_user:grc_password@localhost:1003/grc_db',
       autoLoadEntities: true,
       synchronize: true, // Use only in dev
     }),
